@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OWASP ASVS Readiness &amp; Attack-Chain Triage Simulator — Prototype for Eureka DevSecOps</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --panel: #0f1724;
+      --panel-2: #152134;
+      --border: #23354f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #06b6d4;
+      --accent-2: #3b82f6;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0e2a47 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.08rem; }
+    .dot {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #05111b;
+    }
+    .badge {
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(6,182,212,0.16); border: 1px solid rgba(6,182,212,0.45); color: #a5f3fc;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3vw, 2.25rem); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .hero p { margin: 0 0 22px; color: var(--muted); max-width: 800px; }
+
+    .grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 18px; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    label.field { display: block; font-size: 0.84rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    select, input[type="range"] { width: 100%; margin-bottom: 14px; }
+    select {
+      background: #0b121e; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.92rem;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px; }
+    .slider-head strong { color: var(--accent); }
+
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    @media (max-width: 520px) { .check-grid { grid-template-columns: 1fr; } }
+    .chk {
+      display: flex; align-items: center; gap: 8px; background: #0b121e;
+      border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px;
+      cursor: pointer; font-size: 0.84rem;
+    }
+    .chk input { accent-color: var(--accent); }
+
+    .funnel {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    .fbox {
+      background: #0b121e; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .fbox .k { font-size: 0.74rem; color: var(--muted); }
+    .fbox .v { font-size: 1.3rem; font-weight: 800; margin-top: 2px; }
+
+    .chain {
+      background: #0b121e; border: 1px solid var(--border); border-left: 3px solid var(--bad);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 0.86rem;
+    }
+    .chain strong { display: block; margin-bottom: 4px; color: #fecaca; }
+    .chain .asvs { font-family: ui-monospace, monospace; font-size: 0.76rem; color: #7dd3fc; }
+
+    pre {
+      background: #070b12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; overflow-x: auto; font-size: 0.79rem; color: #bae6fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0; max-height: 240px;
+    }
+    .code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .copy-btn {
+      background: rgba(6,182,212,0.2); border: 1px solid rgba(6,182,212,0.5);
+      color: #cffafe; border-radius: 7px; padding: 5px 11px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+    }
+    .cta {
+      margin-top: 20px; padding: 16px 20px; border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(6,182,212,0.18), rgba(59,130,246,0.14));
+      border: 1px solid rgba(6,182,212,0.45);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04131c;
+      text-decoration: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
+    }
+    .foot { margin-top: 16px; text-align: center; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="dot">E</div>
+        <span>OWASP ASVS Readiness &amp; Attack-Chain Triage Simulator</span>
+      </div>
+      <span class="badge">Free Interactive Lead-Magnet Prototype · Built for Eureka DevSecOps</span>
+    </div>
+
+    <div class="hero">
+      <h1>Only ~1% of scanner alerts form a real attack chain. Find yours in 30 seconds.</h1>
+      <p>
+        Select your application attack surfaces and monthly SAST alert load. Instantly map likely chained exploit paths to
+        <strong>OWASP ASVS</strong> controls, estimate recovered engineering hours, and export a GitHub PR security review checklist.
+      </p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Application Attack Surface</h2>
+        <div class="check-grid" id="surfaces">
+          <label class="chk"><input type="checkbox" value="api" checked /> Public REST / GraphQL API</label>
+          <label class="chk"><input type="checkbox" value="auth" checked /> Multi-Tenant Auth &amp; RBAC</label>
+          <label class="chk"><input type="checkbox" value="upload" checked /> File Uploads / Webhooks</label>
+          <label class="chk"><input type="checkbox" value="llm" checked /> AI / LLM Tool Endpoints</label>
+          <label class="chk"><input type="checkbox" value="payments" /> Billing / Payment Flows</label>
+          <label class="chk"><input type="checkbox" value="legacy" /> Legacy Third-Party SDKs</label>
+        </div>
+
+        <label class="field" for="compliance">2. Target Compliance Framework</label>
+        <select id="compliance">
+          <option value="SOC 2 Type II" selected>SOC 2 Type II (Customer Security Questionnaires)</option>
+          <option value="OWASP ASVS L2">OWASP ASVS Level 2 (Standard B2B SaaS)</option>
+          <option value="FDA SaMD">FDA / SaMD (Medical Device Software)</option>
+          <option value="HIPAA">HIPAA / Regulated Healthcare</option>
+        </select>
+
+        <div class="slider-head"><span>3. Monthly Raw SAST / SCA Alerts</span><strong id="v-alerts">250 alerts / mo</strong></div>
+        <input type="range" id="alerts" min="50" max="2000" step="50" value="250" />
+
+        <div class="slider-head"><span>4. Active Developers Shipping PRs</span><strong id="v-devs">5 devs</strong></div>
+        <input type="range" id="devs" min="2" max="40" step="1" value="5" />
+
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:10px;">
+          Benchmark anchored to <strong>eurekadevsecops.com</strong> live offer ($125/mo billed annually for up to 5 developers;
+          ~1% high-exploitability attack-path prioritization; 30-day free trial, no credit card).
+        </p>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Attack-Path Noise Reduction &amp; Dev Time Recovered</h2>
+          <div class="funnel">
+            <div class="fbox"><div class="k">Raw Scanner Noise</div><div class="v" id="out-raw">250</div></div>
+            <div class="fbox"><div class="k">Exploitable Chains (~1–2%)</div><div class="v" style="color:var(--bad);" id="out-chains">3</div></div>
+            <div class="fbox"><div class="k">Dev Hours Saved / Mo</div><div class="v" style="color:var(--good);" id="out-hrs">36 hrs</div></div>
+          </div>
+          <div id="roi-line" style="font-size:0.86rem;color:#a5f3fc;margin-bottom:14px;"></div>
+
+          <h2 style="margin-top:6px;">High-Priority Simulated Attack Chains</h2>
+          <div id="chains-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="code-head">
+            <h2 style="margin:0;">Exportable GitHub PR Security Checklist (Markdown)</h2>
+            <button class="copy-btn" id="copy-md">Copy Markdown</button>
+          </div>
+          <pre id="md-out"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div>
+        <strong>Stop triaging 99% false positives by hand.</strong>
+        <div style="font-size:0.86rem;color:var(--muted);">Eureka scans PRs, models attack chains, and opens ready-to-merge fix PRs — $125/mo for up to 5 devs (30-day free trial).</div>
+      </div>
+      <a class="btn-primary" href="https://app.eurekadevsecops.com/?tab=signup&from=asvs_simulator" target="_blank" rel="noopener">Start 30-Day Free Trial →</a>
+    </div>
+
+    <div class="foot">
+      Interactive OWASP ASVS lead-magnet prototype built on 2026-12-29 for Eureka DevSecOps (eurekadevsecops.com).
+    </div>
+  </div>
+
+  <script>
+    const CHAINS = {
+      api: {
+        title: 'API Mass Assignment -> Privilege Escalation',
+        path: 'Public GraphQL/REST mutation accepts unwhitelisted role field -> caller elevates to workspace admin.',
+        asvs: 'OWASP ASVS V4.1.5 / V13.2.1',
+        check: 'Enforce strict schema allowlists (Zod/Pydantic) on all public API mutation payloads.'
+      },
+      auth: {
+        title: 'IDOR / BOLA -> Cross-Tenant Data Exfiltration',
+        path: 'Predictable resource ID on secondary endpoint skips tenant-scoping check -> reads peer org records.',
+        asvs: 'OWASP ASVS V4.2.1 (Access Control)',
+        check: 'Verify tenant/org ownership at the query/repository layer for every resource lookup.'
+      },
+      upload: {
+        title: 'Unvalidated Webhook / URL Fetch -> SSRF -> Cloud Metadata Theft',
+        path: 'User-controlled callback URL reaches internal 169.254.169.254 metadata endpoint -> steals IAM role credentials.',
+        asvs: 'OWASP ASVS V12.6.1 (SSRF Protection)',
+        check: 'Block private/link-local IP ranges after DNS resolution on all outbound webhook/fetch helpers.'
+      },
+      llm: {
+        title: 'Indirect Prompt Injection -> Autonomous Tool Abuse',
+        path: 'Untrusted document text hijacks LLM agent tool call -> exfiltrates secrets or triggers destructive write.',
+        asvs: 'OWASP LLM01 / ASVS V5 Input Validation',
+        check: 'Separate untrusted content from system instructions and gate destructive tool calls with deterministic allowlists.'
+      },
+      payments: {
+        title: 'Webhook Replay / Race Condition -> Double-Credit / Free Upgrade',
+        path: 'Missing Stripe signature or idempotency check lets concurrent requests credit balances twice.',
+        asvs: 'OWASP ASVS V11.1.4 (Business Logic)',
+        check: 'Verify cryptographic webhook signatures and enforce atomic DB idempotency keys on billing writes.'
+      },
+      legacy: {
+        title: 'Reachable Transitive CVE -> Remote Code Execution',
+        path: 'Outdated parser/deserializer in transitive dependency is reachable from an unauthenticated route.',
+        asvs: 'OWASP ASVS V14.2.1 (Dependency Hygiene)',
+        check: 'Prioritize transitive CVEs by actual call-graph reachability from external entrypoints.'
+      }
+    };
+
+    const alertsEl = document.getElementById('alerts');
+    const devsEl = document.getElementById('devs');
+    const compEl = document.getElementById('compliance');
+    const checks = [...document.querySelectorAll('#surfaces input[type="checkbox"]')];
+
+    function render() {
+      const alerts = Number(alertsEl.value);
+      const devs = Number(devsEl.value);
+      const comp = compEl.value;
+      const active = checks.filter(c => c.checked).map(c => c.value);
+
+      document.getElementById('v-alerts').textContent = alerts.toLocaleString('en-US') + ' alerts / mo';
+      document.getElementById('v-devs').textContent = devs + ' devs';
+
+      const exploitable = Math.max(1, Math.round(alerts * 0.012));
+      // Assume ~10 min manual triage wasted per noisy alert -> hours recovered
+      const savedHours = Math.round(((alerts - exploitable) * 10) / 60);
+      const estEurCost = Math.ceil(devs / 5) * 125;
+      const savedDollars = savedHours * 95;
+
+      document.getElementById('out-raw').textContent = alerts.toLocaleString('en-US');
+      document.getElementById('out-chains').textContent = exploitable;
+      document.getElementById('out-hrs').textContent = savedHours + ' hrs';
+      document.getElementById('roi-line').innerHTML =
+        `Estimated triage savings: <strong>~$${savedDollars.toLocaleString('en-US')}/mo</strong> at $95/hr dev cost vs. <strong>$${estEurCost}/mo</strong> Eureka baseline (${devs} devs) — aligned to <strong>${comp}</strong>.`;
+
+      const chosen = active.length ? active : ['api'];
+      document.getElementById('chains-list').innerHTML = chosen.map(k => {
+        const c = CHAINS[k];
+        return `<div class="chain"><strong>${c.title}</strong><div>${c.path}</div><div class="asvs">${c.asvs}</div></div>`;
+      }).join('');
+
+      const md = `## Pre-Merge Security Checklist (${comp})
+_Generated via OWASP ASVS Attack-Chain Simulator — focus on the ~1% exploitable paths._
+
+${chosen.map(k => `- [ ] **${CHAINS[k].asvs}**: ${CHAINS[k].check}`).join('\n')}
+
+- [ ] Confirm automated attack-path scan & fix PR review completed before merge.`;
+
+      document.getElementById('md-out').textContent = md;
+    }
+
+    [alertsEl, devsEl, compEl, ...checks].forEach(el => el.addEventListener('input', render));
+    document.getElementById('copy-md').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('md-out').textContent);
+      const b = document.getElementById('copy-md');
+      b.textContent = 'Copied!';
+      setTimeout(() => b.textContent = 'Copy Markdown', 1200);
+    });
+    render();
+  </script>
+</body>
+</html>

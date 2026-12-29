@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dreamshift Bot Policy &amp; Self-Hosted Server Configurator — Interactive DevRel Prototype</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #111521;
+      --panel-2: #171d2e;
+      --border: #26304a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-2: #38bdf8;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b 0%, var(--bg) 50%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.08rem; }
+    .dot {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #090b10;
+    }
+    .badge {
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(139,92,246,0.16); border: 1px solid rgba(139,92,246,0.45); color: #ddd6fe;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3vw, 2.25rem); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .hero p { margin: 0 0 22px; color: var(--muted); max-width: 790px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    select, input[type="range"] { width: 100%; margin-bottom: 14px; }
+    select {
+      background: #0c101b; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.92rem;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px; }
+    .slider-head strong { color: var(--accent-2); }
+
+    .bot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    @media (max-width: 560px) { .bot-grid { grid-template-columns: repeat(2, 1fr); } }
+    .bot-btn {
+      background: #0c101b; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 10px; padding: 10px; text-align: left; cursor: pointer; transition: all 0.15s;
+    }
+    .bot-btn:hover { border-color: var(--accent); color: var(--text); }
+    .bot-btn.active {
+      background: rgba(139,92,246,0.2); border-color: var(--accent); color: var(--text);
+    }
+    .bot-btn strong { display: block; font-size: 0.88rem; }
+    .bot-btn span { font-size: 0.74rem; color: var(--muted); }
+
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .metric {
+      background: #0c101b; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .metric .k { font-size: 0.74rem; color: var(--muted); }
+    .metric .v { font-size: 1.12rem; font-weight: 700; margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    }
+    .pill-auto { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .pill-ask { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .pill-vault { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+
+    pre {
+      background: #070a12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; overflow-x: auto; font-size: 0.8rem; color: #c4b5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0;
+    }
+    .code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .copy-btn {
+      background: rgba(139,92,246,0.22); border: 1px solid rgba(139,92,246,0.5);
+      color: #ede9fe; border-radius: 7px; padding: 5px 11px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+    }
+    .cta {
+      margin-top: 20px; padding: 16px 20px; border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(56,189,248,0.12));
+      border: 1px solid rgba(139,92,246,0.45);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #6366f1); color: #fff;
+      text-decoration: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+    }
+    .foot { margin-top: 16px; text-align: center; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="dot">DS</div>
+        <span>Dreamshift Bot Policy &amp; Server Configurator</span>
+      </div>
+      <span class="badge">Interactive Open-Source DevRel Prototype · Built for Dreamshift (formerly Taskdesk)</span>
+    </div>
+
+    <div class="hero">
+      <h1>Configure a 24/7 self-hosted Bot before you spin up a server.</h1>
+      <p>
+        Choose a Dreamshift Bot role, engine (Claude Code, Codex, Antigravity, or local LLM), approval boundary, and password vault.
+        Instantly preview the exact permission matrix, VPS sizing vs. SaaS agent savings, and copy-paste YAML starter config.
+      </p>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>1. Pick a Bot Archetype</h2>
+          <div class="bot-grid" id="bot-grid">
+            <button class="bot-btn active" data-bot="release"><strong>Release Engineer</strong><span>Main stays green</span></button>
+            <button class="bot-btn" data-bot="bookkeeper"><strong>Bookkeeper</strong><span>Books closed by 5th</span></button>
+            <button class="bot-btn" data-bot="inbox"><strong>Inbox Triage</strong><span>Zero by 9am</span></button>
+            <button class="bot-btn" data-bot="support"><strong>Support Bot</strong><span>Tickets &lt; 1hr</span></button>
+            <button class="bot-btn" data-bot="errorwatch"><strong>Error Watch</strong><span>Alert before users</span></button>
+            <button class="bot-btn" data-bot="sales"><strong>Sales Follow-Up</strong><span>No cold leads</span></button>
+          </div>
+
+          <label for="engine">2. Agent Engine</label>
+          <select id="engine">
+            <option value="claude-code">Claude Code (Subscription / API)</option>
+            <option value="codex">OpenAI Codex CLI</option>
+            <option value="antigravity">Google Antigravity Agent</option>
+            <option value="local-ollama">Self-Hosted Local Model (Ollama / vLLM)</option>
+          </select>
+
+          <label for="autonomy">3. Autonomy Boundary</label>
+          <select id="autonomy">
+            <option value="L1">Level 1 — Research &amp; Draft Only (Ask on phone before any write/send)</option>
+            <option value="L2" selected>Level 2 — Autonomous Within Budget &amp; Repo Scope (Ask for spend/prod deploy)</option>
+            <option value="L3">Level 3 — Full Outcome Ownership (Escalate exceptions only)</option>
+          </select>
+
+          <label for="vault">4. Password Manager (Direct Page Injection — Zero Secret Leakage)</label>
+          <select id="vault">
+            <option value="dreamshift-vault">Dreamshift Built-In Vault</option>
+            <option value="1password" selected>1Password</option>
+            <option value="bitwarden">Bitwarden / Vaultwarden</option>
+            <option value="keepassxc">KeePassXC (Offline Local)</option>
+          </select>
+
+          <div class="slider-head"><span>5. Monthly Bot Action Budget Cap</span><strong id="v-budget">$40 / mo</strong></div>
+          <input type="range" id="budget" min="10" max="300" step="10" value="40" />
+
+          <div class="slider-head"><span>6. Concurrent 24/7 Bots on Your Server</span><strong id="v-bots">3 Bots</strong></div>
+          <input type="range" id="bots" min="1" max="12" step="1" value="3" />
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Self-Hosted Server Sizing &amp; Cost Comparison</h2>
+          <div class="metrics">
+            <div class="metric"><div class="k">Recommended VPS</div><div class="v" id="out-vps">4 vCPU / 8 GB</div></div>
+            <div class="metric"><div class="k">Self-Hosted Server</div><div class="v" id="out-infra">$8 / mo</div></div>
+            <div class="metric"><div class="k">vs. Cloud Agent SaaS</div><div class="v" style="color:var(--good);" id="out-save">Save $140/mo</div></div>
+          </div>
+
+          <table>
+            <thead><tr><th>Capability</th><th>Policy Behavior</th></tr></thead>
+            <tbody id="perm-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="code-head">
+            <h2 style="margin:0;">Generated `dreamshift-bot.yaml` Starter</h2>
+            <button class="copy-btn" id="copy-yaml">Copy YAML</button>
+          </div>
+          <pre id="yaml-out"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div>
+        <strong>One server. Every device. Any agent. MIT Open Source.</strong>
+        <div style="font-size:0.86rem;color:var(--muted);">Run Claude Code, Codex, and Antigravity 24/7 on hardware you own — encrypted end-to-end.</div>
+      </div>
+      <a class="btn-primary" href="https://dreamshift.dev/get-started.html" target="_blank" rel="noopener">Open Dreamshift Setup Guide →</a>
+    </div>
+
+    <div class="foot">
+      Built on 2026-12-29 as an interactive DevRel &amp; onboarding prototype for Dreamshift (dreamshift.dev · formerly Taskdesk).
+    </div>
+  </div>
+
+  <script>
+    const BOTS = {
+      release: { name: 'Release Engineer', schedule: 'on_push + every 30m', tools: ['git', 'github-mcp', 'ci-logs', 'slack-notify'], outcome: 'Keep main green, open fix PRs on flaky/broken CI, notify phone before tagging release.' },
+      bookkeeper: { name: 'Bookkeeper', schedule: 'daily 08:00', tools: ['email-inbox', 'browser-vault', 'accounting-mcp'], outcome: 'Fetch vendor invoices, reconcile receipts, prepare draft entries by the 5th of each month.' },
+      inbox: { name: 'Inbox Triage', schedule: 'every 15m', tools: ['email-mcp', 'calendar-mcp', 'crm-mcp'], outcome: 'Archive noise, draft replies for VIP threads, flag decisions for morning phone approval.' },
+      support: { name: 'Support Bot', schedule: 'every 10m', tools: ['helpdesk-mcp', 'docs-search', 'browser'], outcome: 'Reproduce user bug reports, draft accurate replies within 1 hour, escalate billing/refunds.' },
+      errorwatch: { name: 'Error Watch', schedule: 'every 5m', tools: ['sentry-mcp', 'git', 'browser'], outcome: 'Cluster new production exceptions, bisect commit, draft minimal patch before users report it.' },
+      sales: { name: 'Sales Follow-Up', schedule: 'daily 09:30', tools: ['crm-mcp', 'email-mcp', 'browser'], outcome: 'Detect stalled deals > 4 days, research prospect news, queue personalized follow-up drafts.' }
+    };
+
+    let selectedBot = 'release';
+    const engineEl = document.getElementById('engine');
+    const autonomyEl = document.getElementById('autonomy');
+    const vaultEl = document.getElementById('vault');
+    const budgetEl = document.getElementById('budget');
+    const botsEl = document.getElementById('bots');
+
+    document.querySelectorAll('.bot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bot-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedBot = btn.dataset.bot;
+        render();
+      });
+    });
+
+    function render() {
+      const bot = BOTS[selectedBot];
+      const eng = engineEl.value;
+      const auto = autonomyEl.value;
+      const vault = vaultEl.value;
+      const budget = Number(budgetEl.value);
+      const count = Number(botsEl.value);
+
+      document.getElementById('v-budget').textContent = `$${budget} / mo`;
+      document.getElementById('v-bots').textContent = count + (count === 1 ? ' Bot' : ' Bots');
+
+      let vps = '2 vCPU / 4 GB';
+      let vpsCost = 5;
+      if (eng === 'local-ollama') {
+        vps = count <= 3 ? 'GPU 16GB VRAM (Home / Rent)' : 'GPU 24-48GB VRAM';
+        vpsCost = count <= 3 ? 25 : 75;
+      } else if (count >= 7) {
+        vps = '8 vCPU / 16 GB';
+        vpsCost = 16;
+      } else if (count >= 3) {
+        vps = '4 vCPU / 8 GB';
+        vpsCost = 8;
+      }
+
+      const saasEquiv = count * 50;
+      const savings = Math.max(0, saasEquiv - vpsCost);
+      document.getElementById('out-vps').textContent = vps;
+      document.getElementById('out-infra').textContent = `$${vpsCost} / mo`;
+      document.getElementById('out-save').textContent = `Save ~$${savings}/mo`;
+
+      const rows = [
+        ['Read Repos / Inbox / Logs', '<span class="pill pill-auto">Autonomous 24/7</span>'],
+        ['Draft PRs / Emails / Reports', '<span class="pill pill-auto">Autonomous 24/7</span>'],
+        ['Browser Sign-In & 2FA', `<span class="pill pill-vault">Vault-Injected (${vault}) — Agent Never Sees Secret</span>`],
+        ['External Send / Merge / Deploy', auto === 'L3' ? '<span class="pill pill-auto">Auto Within Scope</span>' : '<span class="pill pill-ask">Ask on Phone First</span>'],
+        ['Payments / Spend Above Cap', `<span class="pill pill-ask">Hard Cap $${budget}/mo · Phone Approval Required</span>`]
+      ];
+      document.getElementById('perm-body').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+      const yaml = `bot:
+  id: ${selectedBot}-bot
+  role: "${bot.name}"
+  outcome: "${bot.outcome}"
+  schedule: "${bot.schedule}"
+
+runtime:
+  engine: ${eng}
+  server_mode: self_hosted_encrypted
+  concurrency_slots: ${count}
+  recommended_vps: "${vps}"
+
+governance:
+  autonomy_level: ${auto}
+  monthly_budget_usd: ${budget}
+  require_phone_approval:
+    - external_payments
+${auto !== 'L3' ? '    - production_deploys\n    - external_email_send\n' : ''}  credential_vault:
+    provider: ${vault}
+    inject_into_page_directly: true   # secrets never enter LLM prompt context
+
+mcp_connectors:
+${bot.tools.map(t => `  - ${t}`).join('\n')}`;
+
+      document.getElementById('yaml-out').textContent = yaml;
+    }
+
+    [engineEl, autonomyEl, vaultEl, budgetEl, botsEl].forEach(el => el.addEventListener('input', render));
+    document.getElementById('copy-yaml').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('yaml-out').textContent);
+      const b = document.getElementById('copy-yaml');
+      b.textContent = 'Copied!';
+      setTimeout(() => b.textContent = 'Copy YAML', 1200);
+    });
+    render();
+  </script>
+</body>
+</html>

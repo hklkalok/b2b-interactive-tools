@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive B2B Growth &amp; Developer Tools Showcase</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f1626;
+      --border: #22304d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --good: #10b981;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top center, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 20px 72px; }
+    .pill {
+      display: inline-block; font-size: 0.78rem; font-weight: 600;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.4); color: #bae6fd;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 0 0 12px; letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { color: var(--muted); max-width: 720px; font-size: 1.05rem; margin: 0 0 36px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .tag {
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent); font-weight: 700; margin-bottom: 8px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.22rem; }
+    .card p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
+    .bullets { margin: 0 0 22px; padding-left: 18px; color: #cbd5e1; font-size: 0.86rem; }
+    .bullets li { margin-bottom: 6px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101e; text-decoration: none; font-weight: 700; font-size: 0.9rem;
+      padding: 11px 16px; border-radius: 10px; width: 100%;
+    }
+    .btn:hover { opacity: 0.93; }
+    .meta-bar {
+      margin-top: 40px; padding: 20px 24px; border-radius: var(--radius);
+      background: rgba(15,22,38,0.85); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .meta-bar strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .meta-bar span { color: var(--muted); font-size: 0.88rem; }
+    .stat { color: var(--good); font-weight: 700; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">Zero-Dependency Interactive B2B Tools · Built to Convert</span>
+    <h1>Interactive Lead Magnets &amp; Developer Configurators</h1>
+    <p class="lead">
+      Production-ready, single-file interactive web tools designed for high-intent B2B SaaS, DevTools, and Security landing pages.
+      Fast load times, zero third-party bloat, instant Webflow / Next.js / Docs embedding.
+    </p>
+
+    <div class="grid">
+      <article class="card">
+        <div>
+          <div class="tag">Outbound Infrastructure · Email Deliverability</div>
+          <h2>MI Shield™ Pre-Flight &amp; Outbound Planner</h2>
+          <p>Interactive cold email deliverability suite tailored for dedicated-IP outbound infrastructure teams and agencies.</p>
+          <ul class="bullets">
+            <li>Live 0–100 cold email spam-trigger &amp; copy hygiene scanner</li>
+            <li>Dedicated IP vs. Google Workspace / M365 TCO &amp; 4-week warmup ramp</li>
+            <li>Copy-paste SPF, DMARC &amp; custom tracking CNAME generator</li>
+          </ul>
+        </div>
+        <a class="btn" href="./missioninbox/">Launch Live Tool →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag">Open-Source AI Agents · Self-Hosted DevTools</div>
+          <h2>Dreamshift Bot Policy &amp; Server Configurator</h2>
+          <p>Interactive DevRel onboarding builder for self-hosted 24/7 coding &amp; operations bots with password-vault isolation.</p>
+          <ul class="bullets">
+            <li>6 Bot archetypes across Claude Code, Codex, Antigravity &amp; Ollama</li>
+            <li>Live autonomy permission matrix &amp; VPS vs. SaaS cost estimator</li>
+            <li>One-click exportable <code>dreamshift-bot.yaml</code> starter spec</li>
+          </ul>
+        </div>
+        <a class="btn" href="./dreamshift/">Launch Live Tool →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag">AppSec · OWASP ASVS &amp; Attack-Path Triage</div>
+          <h2>OWASP ASVS &amp; Attack-Chain Simulator</h2>
+          <p>Technical lead-magnet demonstrating how raw SAST alert overload collapses into the ~1% exploitable attack chains.</p>
+          <ul class="bullets">
+            <li>Interactive attack-surface selector mapped to OWASP ASVS controls</li>
+            <li>Alert-noise reduction funnel &amp; recovered engineering hours ROI</li>
+            <li>Exportable Markdown GitHub PR security review checklist</li>
+          </ul>
+        </div>
+        <a class="btn" href="./eureka/">Launch Live Tool →</a>
+      </article>
+    </div>
+
+    <div class="meta-bar">
+      <div>
+        <strong>Need custom interactive calculators, technical SEO tools, or DevRel demos?</strong>
+        <span>Delivered in 72 hours · Zero-dependency HTML/JS or React/Webflow components · CRM/HubSpot lead-capture ready.</span>
+      </div>
+      <div class="stat">100% Static · &lt;35 KB Each · Instant Embed</div>
+    </div>
+  </div>
+</body>
+</html>

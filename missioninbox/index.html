@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MI Shield™ Pre-Flight & Cold Email Infrastructure Planner — Prototype for Mission Inbox</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #182341;
+      --border: #25345c;
+      --text: #eef2ff;
+      --muted: #9aa9cc;
+      --accent: #3b82f6;
+      --accent-2: #22d3ee;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .logo-dot {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #071022;
+    }
+    .badge {
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(59,130,246,0.16); border: 1px solid rgba(59,130,246,0.45); color: #93c5fd;
+    }
+    .hero { margin-bottom: 24px; }
+    .hero h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: var(--muted); max-width: 780px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.92rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(59,130,246,0.28), rgba(34,211,238,0.18));
+      color: var(--text); border-color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 1.08rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input[type="text"], input[type="email"], textarea, select {
+      width: 100%; background: #0c1326; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.94rem; font-family: inherit;
+      margin-bottom: 14px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 190px; resize: vertical; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.84rem; font-weight: 600;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb); border: none; color: #fff;
+      padding: 10px 16px; border-radius: 10px; text-decoration: none; display: inline-block; font-weight: 600;
+    }
+
+    .score-ring {
+      display: flex; align-items: center; gap: 16px; padding: 14px;
+      background: var(--panel-2); border-radius: 12px; margin-bottom: 16px;
+    }
+    .score-num {
+      width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 1.55rem; font-weight: 800; border: 4px solid var(--good); flex-shrink: 0;
+    }
+    .score-good { border-color: var(--good); color: var(--good); }
+    .score-warn { border-color: var(--warn); color: var(--warn); }
+    .score-bad { border-color: var(--bad); color: var(--bad); }
+
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .metric {
+      background: #0d152a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .metric .k { font-size: 0.75rem; color: var(--muted); }
+    .metric .v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+
+    .issue-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .issue-item {
+      padding: 10px 12px; border-radius: 10px; font-size: 0.88rem;
+      background: #0d152a; border-left: 3px solid var(--accent);
+    }
+    .issue-item.bad { border-left-color: var(--bad); }
+    .issue-item.warn { border-left-color: var(--warn); }
+    .issue-item.good { border-left-color: var(--good); }
+
+    .chip {
+      display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 6px;
+      background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.4);
+      color: #fca5a5; font-size: 0.8rem; font-family: ui-monospace, monospace;
+    }
+
+    .slider-group { margin-bottom: 16px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; }
+    .slider-head strong { color: var(--accent-2); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+
+    .code-box {
+      background: #090f1f; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; color: #c7d2fe; word-break: break-all; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .copy-btn {
+      background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.45);
+      color: #bfdbfe; border-radius: 6px; padding: 4px 9px; cursor: pointer; font-size: 0.76rem; flex-shrink: 0;
+    }
+    .copy-btn:hover { background: rgba(59,130,246,0.35); }
+
+    .cta-bar {
+      margin-top: 26px; padding: 18px 20px; border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(59,130,246,0.18), rgba(34,211,238,0.1));
+      border: 1px solid rgba(59,130,246,0.45);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .footer-note { margin-top: 18px; font-size: 0.8rem; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-dot">MI</div>
+        <span>MI Shield™ Pre-Flight &amp; Outbound Infrastructure Planner</span>
+      </div>
+      <span class="badge">Working Interactive Lead-Magnet Prototype · Built for Mission Inbox</span>
+    </div>
+
+    <div class="hero">
+      <h1>Check your cold email before you burn a domain.</h1>
+      <p>
+        Test cold email copy for spam triggers, size your exact aged-domain &amp; dedicated-IP infrastructure against
+        Mission Inbox's live Lite ($50/mo) and Scale ($199/mo) plans, and generate copy-paste SPF/DMARC/Tracking DNS records in seconds.
+      </p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="shield">1. MI Shield™ Copy &amp; Spam Audit</button>
+      <button class="tab-btn" data-tab="infra">2. Infrastructure &amp; TCO Calculator</button>
+      <button class="tab-btn" data-tab="dns">3. Auto-DNS Pre-Flight Generator</button>
+    </div>
+
+    <!-- TAB 1: MI SHIELD COPY ANALYZER -->
+    <section id="tab-shield" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Cold Email Pre-Send Scanner</h2>
+          <div class="btn-row">
+            <button class="btn" id="load-clean">Load High-Deliverability Sample</button>
+            <button class="btn" id="load-spam">Load High-Risk Spam Sample</button>
+          </div>
+          <label for="subj">Subject Line</label>
+          <input id="subj" type="text" value="Quick question on {{company}} outbound deliverability" />
+
+          <label for="body">Email Body (Plain Text Recommended)</label>
+          <textarea id="body">Hi {{firstName}},
+
+Noticed {{company}} is scaling outbound campaigns across multiple SDR seats this quarter.
+
+Most agencies we talk to lose 15-30% of replies simply because shared Google Workspace IPs drag down domain reputation.
+
+We set teams up on isolated dedicated IPs with pre-warmed mailboxes and automated DNS in under 10 minutes.
+
+Worth a quick 5-minute look this week, or should I follow up next month?
+
+Best,
+Alex</textarea>
+        </div>
+
+        <div class="card">
+          <h2>Live MI Shield™ Deliverability Verdict</h2>
+          <div class="score-ring">
+            <div id="score-badge" class="score-num score-good">94</div>
+            <div>
+              <strong id="score-title">Primary Inbox Ready</strong>
+              <div id="score-sub" style="font-size:0.86rem;color:var(--muted);">Low spam footprint. Safe to launch on warmed dedicated IPs.</div>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric"><div class="k">Word Count</div><div class="v" id="m-words">0</div></div>
+            <div class="metric"><div class="k">Spam Triggers</div><div class="v" id="m-triggers">0</div></div>
+            <div class="metric"><div class="k">Links Found</div><div class="v" id="m-links">0</div></div>
+          </div>
+
+          <div id="trigger-wrap" style="margin-bottom:12px;display:none;">
+            <label>Flagged Spam-Risk Phrases</label>
+            <div id="trigger-chips"></div>
+          </div>
+
+          <label>Pre-Send Diagnostics</label>
+          <ul class="issue-list" id="shield-issues"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INFRASTRUCTURE & TCO CALCULATOR -->
+    <section id="tab-infra" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Outbound Volume &amp; Isolation Inputs</h2>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>Monthly Cold Emails</span><strong id="val-vol">50,000 / mo</strong></div>
+            <input type="range" id="in-vol" min="5000" max="500000" step="5000" value="50000" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>Daily Cold Sends per Mailbox (Safe: 25–35)</span><strong id="val-per-mb">30 / day</strong></div>
+            <input type="range" id="in-per-mb" min="15" max="60" step="5" value="30" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>Mailboxes per Aged Domain (Safe: 2–3)</span><strong id="val-mb-dom">3 / domain</strong></div>
+            <input type="range" id="in-mb-dom" min="1" max="5" step="1" value="3" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>Warmup Ratio (% of Cold Sends)</span><strong id="val-warmup">30%</strong></div>
+            <input type="range" id="in-warmup" min="10" max="60" step="5" value="30" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>Separate Client Workspaces / Cubes</span><strong id="val-cubes">3 Cubes</strong></div>
+            <input type="range" id="in-cubes" min="1" max="20" step="1" value="3" />
+          </div>
+
+          <p style="font-size:0.8rem;color:var(--muted);margin-top:8px;">
+            Pricing assumptions verified from <strong>missioninbox.com/pricing</strong> (Dec 2026):
+            Lite $50/mo (50 credits incl.), Scale $199/mo (100 credits incl., unlimited sending via credits at $1 per 1,000 sends incl. warmup).
+            Competitor baseline: Google Workspace Business Starter ($7/mailbox/mo) &amp; Microsoft 365 ($6/mailbox/mo).
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Recommended Infrastructure &amp; Cost Savings</h2>
+          <div class="metrics">
+            <div class="metric"><div class="k">Mailboxes Needed</div><div class="v" id="out-mbs">0</div></div>
+            <div class="metric"><div class="k">Aged Domains</div><div class="v" id="out-doms">0</div></div>
+            <div class="metric"><div class="k">Credits / Mo</div><div class="v" id="out-credits">0</div></div>
+          </div>
+
+          <table>
+            <thead>
+              <tr><th>Provider Setup</th><th>Monthly Cost</th><th>Annual Cost</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong id="out-mi-plan">Mission Inbox Scale</strong> <span style="color:var(--accent-2);font-size:0.78rem;">(Dedicated IP + MI Shield™)</span></td>
+                <td><strong id="out-mi-mo">$0</strong></td>
+                <td id="out-mi-yr">$0</td>
+              </tr>
+              <tr>
+                <td>Google Workspace ($7/inbox/mo, shared IP)</td>
+                <td id="out-gw-mo">$0</td>
+                <td id="out-gw-yr">$0</td>
+              </tr>
+              <tr>
+                <td>Microsoft 365 ($6/inbox/mo, shared IP)</td>
+                <td id="out-ms-mo">$0</td>
+                <td id="out-ms-yr">$0</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="issue-item good" id="out-savings" style="margin-top:14px;"></div>
+
+          <h3 style="margin-top:18px;">4-Week Safe Warmup Ramp (Per Mailbox)</h3>
+          <table>
+            <thead><tr><th>Week</th><th>Warmup / Day</th><th>Cold / Day</th><th>Total / Mailbox</th></tr></thead>
+            <tbody id="ramp-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AUTO-DNS GENERATOR -->
+    <section id="tab-dns" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Sending Domain Configuration</h2>
+          <label for="dns-domain">Secondary Sending Domain</label>
+          <input id="dns-domain" type="text" value="try-acmeoutreach.com" placeholder="e.g. try-yourbrand.com" />
+
+          <label for="dns-rua">DMARC Aggregate Report Email (rua)</label>
+          <input id="dns-rua" type="email" value="dmarc@acme.com" />
+
+          <label for="dns-policy">DMARC Enforcement Stage</label>
+          <select id="dns-policy">
+            <option value="none">Stage 1: p=none (Safe during Weeks 1–2 warmup)</option>
+            <option value="quarantine" selected>Stage 2: p=quarantine (Recommended for active outbound)</option>
+            <option value="reject">Stage 3: p=reject (Maximum brand protection)</option>
+          </select>
+
+          <label for="dns-track">Custom Tracking Subdomain</label>
+          <input id="dns-track" type="text" value="track" />
+
+          <div class="issue-item warn" style="margin-top:10px;">
+            <strong>Agency Tip:</strong> Never send cold campaigns from your primary corporate domain. Isolate each client inside a separate Mission Inbox <strong>Cube</strong> with private nameservers so one client's complaint spike never touches another.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Copy-Paste DNS Records</h2>
+          <label>SPF Record (TXT @)</label>
+          <div class="code-box"><span id="rec-spf"></span><button class="copy-btn" data-copy="rec-spf">Copy</button></div>
+
+          <label>DMARC Record (TXT _dmarc)</label>
+          <div class="code-box"><span id="rec-dmarc"></span><button class="copy-btn" data-copy="rec-dmarc">Copy</button></div>
+
+          <label>Custom Tracking Domain (CNAME)</label>
+          <div class="code-box"><span id="rec-cname"></span><button class="copy-btn" data-copy="rec-cname">Copy</button></div>
+
+          <label>DKIM Verification Note (TXT selector._domainkey)</label>
+          <div class="code-box"><span id="rec-dkim"></span><button class="copy-btn" data-copy="rec-dkim">Copy</button></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="cta-bar">
+      <div>
+        <strong>Skip manual DNS &amp; shared-IP headaches.</strong>
+        <div style="font-size:0.88rem;color:var(--muted);">Launch aged domains, dedicated IP, Auto-DNS &amp; MI Shield™ in 10 minutes — no credit card required.</div>
+      </div>
+      <a class="btn-primary" href="https://v4.missioninbox.com/signup/work-email" target="_blank" rel="noopener">Start Free on Mission Inbox →</a>
+    </div>
+
+    <div class="footer-note">
+      Interactive Trojan-Horse Prototype created on 2026-12-29 · Zero external dependencies · Embeddable directly in Webflow `/resources` or `/mi-shield`.
+    </div>
+  </div>
+
+  <script>
+    // --- TAB SWITCHING ---
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // --- TAB 1: MI SHIELD COPY ANALYZER ---
+    const SPAM_TRIGGERS = [
+      'free', 'guaranteed', '100%', 'act now', 'limited time', 'urgent', 'click here', 'buy now',
+      'no obligation', 'risk-free', 'risk free', 'winner', 'congratulations', 'cash bonus',
+      'make money', 'double your', 'discount', 'cheap', 'lowest price', 'order now',
+      'unsubscribe', 'opt out', 'miracle', 'exclusive deal', 'special promotion', 'instant access',
+      'earn extra', 'no credit card', 'amazing offer', 'best price', 'call now'
+    ];
+
+    const subjEl = document.getElementById('subj');
+    const bodyEl = document.getElementById('body');
+
+    function analyzeCopy() {
+      const subj = subjEl.value.trim();
+      const body = bodyEl.value.trim();
+      const full = (subj + '\n' + body).toLowerCase();
+      const words = body ? body.split(/\s+/).filter(Boolean).length : 0;
+      const links = (body.match(/https?:\/\/|www\./gi) || []).length;
+      const foundTriggers = SPAM_TRIGGERS.filter(t => {
+        const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp('(?:^|\\W)' + esc + '(?:$|\\W)', 'i').test(full);
+      });
+
+      let score = 100;
+      const issues = [];
+
+      if (foundTriggers.length > 0) {
+        score -= Math.min(45, foundTriggers.length * 10);
+        issues.push({ cls: 'bad', text: `Detected ${foundTriggers.length} spam-trigger phrase(s). Replace promotional terms with plain conversational language.` });
+      } else {
+        issues.push({ cls: 'good', text: 'Zero high-risk promotional spam trigger phrases detected.' });
+      }
+
+      if (!subj) {
+        score -= 20;
+        issues.push({ cls: 'bad', text: 'Subject line is empty.' });
+      } else {
+        if (subj.length > 60) {
+          score -= 8;
+          issues.push({ cls: 'warn', text: `Subject line is ${subj.length} chars (aim for 25–50 chars so mobile previews do not truncate).` });
+        }
+        if (/^(re:|fwd:)/i.test(subj)) {
+          score -= 12;
+          issues.push({ cls: 'bad', text: 'Avoid fake "Re:" / "Fwd:" prefixes — ESP filters and prospects heavily penalize deceptive threads.' });
+        }
+        const exclam = (subj.match(/!/g) || []).length;
+        if (exclam > 0) {
+          score -= exclam * 6;
+          issues.push({ cls: 'warn', text: 'Remove exclamation marks from the subject line to avoid promotional tab filtering.' });
+        }
+        const upperWords = subj.split(/\s+/).filter(w => w.length >= 3 && w === w.toUpperCase() && /[A-Z]/.test(w));
+        if (upperWords.length > 0) {
+          score -= 10;
+          issues.push({ cls: 'warn', text: `ALL-CAPS word(s) in subject (${upperWords.join(', ')}) increase spam score.` });
+        }
+      }
+
+      if (words > 150) {
+        score -= 10;
+        issues.push({ cls: 'warn', text: `Body is ${words} words. Cold emails perform best between 50–120 words.` });
+      } else if (words < 25) {
+        score -= 6;
+        issues.push({ cls: 'warn', text: `Body is very short (${words} words) — add clear context so recipients do not mark as spam.` });
+      } else {
+        issues.push({ cls: 'good', text: `Optimal cold email length (${words} words — quick 15-second read).` });
+      }
+
+      if (links >= 2) {
+        score -= 18;
+        issues.push({ cls: 'bad', text: `${links} links found in first-touch cold email. Keep first-touch emails to 0 links (plain text) for maximum inbox placement.` });
+      } else if (links === 1) {
+        score -= 6;
+        issues.push({ cls: 'warn', text: '1 link detected. Ensure you use a custom tracking CNAME or remove links on step 1.' });
+      } else {
+        issues.push({ cls: 'good', text: 'Zero links in first-touch body — ideal for bypassing strict B2B spam filters.' });
+      }
+
+      const hasVars = /\{\{[^}]+\}\}/.test(subj + body);
+      if (hasVars) {
+        issues.push({ cls: 'good', text: 'Dynamic personalization token(s) detected — reduces identical-hash bulk filtering.' });
+      } else {
+        score -= 8;
+        issues.push({ cls: 'warn', text: 'No personalization variables ({{firstName}}, {{company}}) detected. Add unique tokens + spintax.' });
+      }
+
+      score = Math.max(5, Math.min(100, score));
+
+      const badge = document.getElementById('score-badge');
+      badge.textContent = score;
+      badge.className = 'score-num ' + (score >= 80 ? 'score-good' : score >= 55 ? 'score-warn' : 'score-bad');
+      document.getElementById('score-title').textContent =
+        score >= 80 ? 'Primary Inbox Ready' : score >= 55 ? 'Promotions / Caution Zone' : 'High Spam-Folder Risk';
+      document.getElementById('score-sub').textContent =
+        score >= 80 ? 'Strong cold-email hygiene. Safe to send on dedicated IPs.'
+        : score >= 55 ? 'Fix the warnings below before ramping volume.'
+        : 'Do NOT launch as written — high likelihood of domain reputation damage.';
+
+      document.getElementById('m-words').textContent = words;
+      document.getElementById('m-triggers').textContent = foundTriggers.length;
+      document.getElementById('m-links').textContent = links;
+
+      const tw = document.getElementById('trigger-wrap');
+      if (foundTriggers.length) {
+        tw.style.display = 'block';
+        document.getElementById('trigger-chips').innerHTML = foundTriggers.map(t => `<span class="chip">${t}</span>`).join('');
+      } else {
+        tw.style.display = 'none';
+      }
+
+      document.getElementById('shield-issues').innerHTML = issues
+        .map(i => `<li class="issue-item ${i.cls}">${i.text}</li>`).join('');
+    }
+
+    document.getElementById('load-clean').addEventListener('click', () => {
+      subjEl.value = 'Quick question on {{company}} outbound deliverability';
+      bodyEl.value = `Hi {{firstName}},\n\nNoticed {{company}} is scaling outbound campaigns across multiple SDR seats this quarter.\n\nMost agencies we talk to lose 15-30% of replies simply because shared Google Workspace IPs drag down domain reputation.\n\nWe set teams up on isolated dedicated IPs with pre-warmed mailboxes and automated DNS in under 10 minutes.\n\nWorth a quick 5-minute look this week, or should I follow up next month?\n\nBest,\nAlex`;
+      analyzeCopy();
+    });
+    document.getElementById('load-spam').addEventListener('click', () => {
+      subjEl.value = 'Re: URGENT!!! 100% FREE GUARANTEED DOUBLE YOUR LEADS NOW!';
+      bodyEl.value = `Hello,\n\nACT NOW for a limited time exclusive deal! Click here https://example.com/offer and https://example.com/promo to get instant access to our risk-free lowest price discount.\n\nMake money fast with no credit card and no obligation. Buy now or call now before this amazing offer expires!\n\nClick here to unsubscribe.`;
+      analyzeCopy();
+    });
+    subjEl.addEventListener('input', analyzeCopy);
+    bodyEl.addEventListener('input', analyzeCopy);
+    analyzeCopy();
+
+    // --- TAB 2: INFRASTRUCTURE & TCO CALCULATOR ---
+    const inVol = document.getElementById('in-vol');
+    const inPerMb = document.getElementById('in-per-mb');
+    const inMbDom = document.getElementById('in-mb-dom');
+    const inWarmup = document.getElementById('in-warmup');
+    const inCubes = document.getElementById('in-cubes');
+
+    const fmtUSD = n => '$' + Math.round(n).toLocaleString('en-US');
+
+    function calcInfra() {
+      const vol = Number(inVol.value);
+      const perMb = Number(inPerMb.value);
+      const mbDom = Number(inMbDom.value);
+      const warmupPct = Number(inWarmup.value);
+      const cubes = Number(inCubes.value);
+
+      document.getElementById('val-vol').textContent = vol.toLocaleString('en-US') + ' / mo';
+      document.getElementById('val-per-mb').textContent = perMb + ' / day';
+      document.getElementById('val-mb-dom').textContent = mbDom + ' / domain';
+      document.getElementById('val-warmup').textContent = warmupPct + '%';
+      document.getElementById('val-cubes').textContent = cubes + (cubes === 1 ? ' Cube' : ' Cubes');
+
+      const sendDays = 22;
+      const mailboxes = Math.max(cubes, Math.ceil(vol / (perMb * sendDays)));
+      const domains = Math.max(cubes, Math.ceil(mailboxes / mbDom));
+      const totalSends = Math.ceil(vol * (1 + warmupPct / 100));
+      const creditsNeeded = Math.ceil(totalSends / 1000);
+
+      // Mission Inbox live pricing: Lite $50 (50 credits incl.) vs Scale $199 (100 credits incl. + $1/credit overage)
+      let planName = 'Mission Inbox Scale';
+      let miMo = 199 + Math.max(0, creditsNeeded - 100);
+      if (creditsNeeded <= 50 && cubes === 1) {
+        planName = 'Mission Inbox Lite';
+        miMo = 50;
+      }
+
+      const gwMo = mailboxes * 7;
+      const msMo = mailboxes * 6;
+      const diffVsGw = gwMo - miMo;
+
+      document.getElementById('out-mbs').textContent = mailboxes.toLocaleString('en-US');
+      document.getElementById('out-doms').textContent = domains.toLocaleString('en-US');
+      document.getElementById('out-credits').textContent = creditsNeeded.toLocaleString('en-US');
+
+      document.getElementById('out-mi-plan').textContent = planName;
+      document.getElementById('out-mi-mo').textContent = fmtUSD(miMo);
+      document.getElementById('out-mi-yr').textContent = fmtUSD(miMo * 12);
+      document.getElementById('out-gw-mo').textContent = fmtUSD(gwMo);
+      document.getElementById('out-gw-yr').textContent = fmtUSD(gwMo * 12);
+      document.getElementById('out-ms-mo').textContent = fmtUSD(msMo);
+      document.getElementById('out-ms-yr').textContent = fmtUSD(msMo * 12);
+
+      const savBox = document.getElementById('out-savings');
+      if (diffVsGw > 0) {
+        savBox.className = 'issue-item good';
+        savBox.innerHTML = `<strong>Saves ${fmtUSD(diffVsGw)}/mo (${fmtUSD(diffVsGw * 12)}/yr)</strong> vs Google Workspace — while upgrading from shared IPs to your own dedicated IP + ${cubes} isolated Cube(s).`;
+      } else {
+        savBox.className = 'issue-item';
+        savBox.innerHTML = `At ${vol.toLocaleString('en-US')} sends/mo, <strong>${planName} (${fmtUSD(miMo)}/mo)</strong> gives you Dedicated IP, MI Shield™, and Auto-DNS across ${domains} domain(s) &amp; ${cubes} Cube(s).`;
+      }
+
+      const ramp = [
+        { wk: 'Week 1', w: 10, c: 0 },
+        { wk: 'Week 2', w: 15, c: Math.round(perMb * 0.35) },
+        { wk: 'Week 3', w: 15, c: Math.round(perMb * 0.7) },
+        { wk: 'Week 4+', w: Math.max(10, Math.round(perMb * (warmupPct / 100))), c: perMb }
+      ];
+      document.getElementById('ramp-body').innerHTML = ramp
+        .map(r => `<tr><td>${r.wk}</td><td>${r.w}</td><td>${r.c}</td><td><strong>${r.w + r.c}</strong></td></tr>`)
+        .join('');
+    }
+    [inVol, inPerMb, inMbDom, inWarmup, inCubes].forEach(el => el.addEventListener('input', calcInfra));
+    calcInfra();
+
+    // --- TAB 3: AUTO-DNS GENERATOR ---
+    const dnsDomain = document.getElementById('dns-domain');
+    const dnsRua = document.getElementById('dns-rua');
+    const dnsPolicy = document.getElementById('dns-policy');
+    const dnsTrack = document.getElementById('dns-track');
+
+    function buildDns() {
+      const dom = (dnsDomain.value.trim() || 'try-yourbrand.com').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      const rua = dnsRua.value.trim() || ('dmarc@' + dom);
+      const pol = dnsPolicy.value;
+      const trk = (dnsTrack.value.trim() || 'track').replace(/[^a-z0-9-]/gi, '');
+
+      document.getElementById('rec-spf').textContent = `${dom}  IN  TXT  "v=spf1 include:_spf.missioninbox.com ~all"`;
+      document.getElementById('rec-dmarc').textContent = `_dmarc.${dom}  IN  TXT  "v=DMARC1; p=${pol}; adkim=r; aspf=r; pct=100; rua=mailto:${rua}"`;
+      document.getElementById('rec-cname').textContent = `${trk}.${dom}  IN  CNAME  track.missioninbox.com.`;
+      document.getElementById('rec-dkim').textContent = `mi._domainkey.${dom}  IN  TXT  "v=DKIM1; k=rsa; p=<auto-provisioned-by-Mission-Inbox-Auto-DNS>"`;
+    }
+    [dnsDomain, dnsRua, dnsPolicy, dnsTrack].forEach(el => el.addEventListener('input', buildDns));
+    dnsPolicy.addEventListener('change', buildDns);
+    buildDns();
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const txt = document.getElementById(btn.dataset.copy).textContent;
+        navigator.clipboard?.writeText(txt);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = orig, 1200);
+      });
+    });
+  </script>
+</body>
+</html>
