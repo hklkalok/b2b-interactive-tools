@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Workflow &amp; Automation ROI Estimator — Prototype for Pump Up</title>
+  <style>
+    :root { --bg:#0a0a12; --panel:#141422; --border:#2b2b45; --text:#f8fafc; --muted:#94a3b8; --accent:#f97316; --accent2:#ec4899; --good:#22c55e; --r:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:radial-gradient(circle at top left,#2e1065 0%,var(--bg) 52%); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1060px; margin:0 auto; padding:28px 20px 64px; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; }
+    .dot { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:grid; place-items:center; color:#fff; font-weight:800; }
+    .badge { font-size:0.75rem; padding:4px 10px; border-radius:999px; background:rgba(249,115,22,0.16); border:1px solid rgba(249,115,22,0.45); color:#fed7aa; }
+    h1 { font-size:clamp(1.6rem,3vw,2.2rem); margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0 0 22px; max-width:780px; }
+    .grid { display:grid; grid-template-columns:1fr 1.05fr; gap:18px; }
+    @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--r); padding:20px; margin-bottom:16px; }
+    .card h2 { margin:0 0 12px; font-size:1.05rem; }
+    .chk-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+    .chk { display:flex; align-items:center; gap:8px; background:#0e0e19; border:1px solid var(--border); border-radius:9px; padding:9px 10px; font-size:0.84rem; cursor:pointer; }
+    .chk input { accent-color:var(--accent); }
+    .sh { display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px; }
+    .sh strong { color:#fdba74; }
+    input[type="range"] { width:100%; accent-color:var(--accent); margin-bottom:14px; cursor:pointer; }
+    .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+    .m { background:#0e0e19; border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .m .k { font-size:0.74rem; color:var(--muted); }
+    .m .v { font-size:1.18rem; font-weight:800; margin-top:2px; }
+    pre { background:#090911; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.79rem; color:#fed7aa; overflow-x:auto; margin:0; font-family:ui-monospace,monospace; }
+    .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .btn { background:rgba(249,115,22,0.2); border:1px solid rgba(249,115,22,0.45); color:#ffedd5; border-radius:7px; padding:5px 11px; cursor:pointer; font-size:0.78rem; font-weight:600; }
+    .cta { margin-top:18px; padding:16px 20px; border-radius:var(--r); background:linear-gradient(135deg,rgba(249,115,22,0.16),rgba(236,72,153,0.14)); border:1px solid rgba(249,115,22,0.45); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .cta a { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; text-decoration:none; padding:10px 16px; border-radius:10px; font-weight:700; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="dot">PU</div><span>AI Workflow &amp; Automation ROI Estimator</span></div>
+      <span class="badge">Claude + n8n + Zapier Prototype · Built for Pump Up</span>
+    </div>
+    <h1>See how many hours your team wins back with AI workflows.</h1>
+    <p class="sub">Pick the manual processes slowing your team down, select your stack (Claude, n8n, Zapier), and generate a quantified ROI payback summary + starter workflow blueprint.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Select Workflows to Automate</h2>
+        <div class="chk-grid" id="wfs">
+          <label class="chk"><input type="checkbox" value="lead" checked /> Lead Enrichment &amp; CRM Sync</label>
+          <label class="chk"><input type="checkbox" value="support" checked /> AI Support Triage &amp; Drafts</label>
+          <label class="chk"><input type="checkbox" value="content" checked /> Content Repurposing Pipeline</label>
+          <label class="chk"><input type="checkbox" value="ops" /> Weekly KPI &amp; Invoice Ops</label>
+        </div>
+
+        <div class="sh"><span>Team Members Doing Manual Work</span><strong id="v-team">6 people</strong></div>
+        <input type="range" id="team" min="1" max="50" step="1" value="6" />
+
+        <div class="sh"><span>Manual Hours / Person / Week</span><strong id="v-hrs">5 hrs/wk</strong></div>
+        <input type="range" id="hrs" min="1" max="20" step="1" value="5" />
+
+        <div class="sh"><span>Blended Hourly Team Cost</span><strong id="v-rate">$55/hr</strong></div>
+        <input type="range" id="rate" min="20" max="150" step="5" value="55" />
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Annualized Automation Impact</h2>
+          <div class="metrics">
+            <div class="m"><div class="k">Hours Reclaimed / Mo</div><div class="v" id="o-hrs">0 hrs</div></div>
+            <div class="m"><div class="k">Annual Value Saved</div><div class="v" style="color:var(--good);" id="o-yr">$0</div></div>
+            <div class="m"><div class="k">Est. Payback</div><div class="v" id="o-pay">2 wks</div></div>
+          </div>
+          <div id="stack-rec" style="font-size:0.86rem;color:#cbd5e1;"></div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2 style="margin:0;">Starter Claude + n8n / Zapier Blueprint</h2><button class="btn" id="copy-btn">Copy Blueprint</button></div>
+          <pre id="bp-out"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div><strong>Ready to deploy production AI automations without full-time overhead?</strong><div style="font-size:0.85rem;color:var(--muted);">Built as a free zero-dependency interactive prototype for Pump Up.</div></div>
+      <a href="https://pumpup.com/" target="_blank" rel="noopener">Explore Pump Up →</a>
+    </div>
+  </div>
+  <script>
+    const WF_MAP = {
+      lead: 'Trigger: New Form/CRM Lead -> n8n Enrich -> Claude Qualification Score -> Slack + HubSpot Update',
+      support: 'Trigger: Incoming Ticket -> Claude Context Lookup + Draft Reply -> Human 1-Click Approve',
+      content: 'Trigger: Call Recording/Doc -> Claude Multi-Format Drafts -> Notion Review Queue -> Scheduled Post',
+      ops: 'Trigger: Daily Cron -> Fetch Stripe/DB Metrics -> Claude Anomaly Summary -> Executive Digest'
+    };
+    const checks = [...document.querySelectorAll('#wfs input')];
+    const teamEl = document.getElementById('team'), hrsEl = document.getElementById('hrs'), rateEl = document.getElementById('rate');
+    function render() {
+      const team = Number(teamEl.value), hrs = Number(hrsEl.value), rate = Number(rateEl.value);
+      const active = checks.filter(c => c.checked).map(c => c.value);
+      const eff = Math.min(0.85, 0.45 + active.length * 0.1);
+      const moHrs = Math.round(team * hrs * 4.33 * eff);
+      const yrVal = Math.round(moHrs * 12 * rate);
+      document.getElementById('v-team').textContent = team + (team === 1 ? ' person' : ' people');
+      document.getElementById('v-hrs').textContent = hrs + ' hrs/wk';
+      document.getElementById('v-rate').textContent = '$' + rate + '/hr';
+      document.getElementById('o-hrs').textContent = moHrs.toLocaleString('en-US') + ' hrs';
+      document.getElementById('o-yr').textContent = '$' + yrVal.toLocaleString('en-US');
+      const moVal = moHrs * rate;
+      const wks = Math.max(1, Math.ceil((2500 / Math.max(1, moVal)) * 4));
+      document.getElementById('o-pay').textContent = wks + (wks === 1 ? ' wk' : ' wks');
+      document.getElementById('stack-rec').textContent = `Recommended stack: Claude API for reasoning + ${active.length >= 3 ? 'self-hosted n8n (lowest per-run cost at scale)' : 'Zapier / Make for fast 48h rollout'}.`;
+      const list = (active.length ? active : ['lead']).map((k, i) => `${i + 1}. ${WF_MAP[k]}`).join('\n');
+      document.getElementById('bp-out').textContent = `PUMP UP AUTOMATION BLUEPRINT (${moHrs} hrs/mo reclaimed | $${yrVal.toLocaleString('en-US')}/yr value)\n\n${list}`;
+    }
+    [teamEl, hrsEl, rateEl, ...checks].forEach(e => e.addEventListener('input', render));
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('bp-out').textContent);
+      const b = document.getElementById('copy-btn'); b.textContent = 'Copied!'; setTimeout(() => b.textContent = 'Copy Blueprint', 1200);
+    });
+    render();
+  </script>
+</body>
+</html>

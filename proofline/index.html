@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Release Verification &amp; Production Proof Scorecard — Prototype for Proofline</title>
+  <style>
+    :root { --bg:#070c12; --panel:#0f1722; --border:#213247; --text:#f1f5f9; --muted:#94a3b8; --accent:#10b981; --accent2:#06b6d4; --warn:#f59e0b; --bad:#ef4444; --r:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:radial-gradient(circle at top right,#064e3b 0%,var(--bg) 48%); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1060px; margin:0 auto; padding:28px 20px 64px; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; }
+    .dot { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:grid; place-items:center; color:#041511; font-weight:800; }
+    .badge { font-size:0.75rem; padding:4px 10px; border-radius:999px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#a7f3d0; }
+    h1 { font-size:clamp(1.6rem,3vw,2.2rem); margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0 0 22px; max-width:780px; }
+    .grid { display:grid; grid-template-columns:1fr 1.05fr; gap:18px; }
+    @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--r); padding:20px; margin-bottom:16px; }
+    .card h2 { margin:0 0 12px; font-size:1.05rem; }
+    .chk { display:flex; align-items:center; gap:9px; background:#0a111a; border:1px solid var(--border); border-radius:9px; padding:10px 12px; font-size:0.86rem; cursor:pointer; margin-bottom:8px; }
+    .chk input { accent-color:var(--accent); }
+    .sh { display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px; margin-top:12px; }
+    .sh strong { color:#6ee7b7; }
+    input[type="range"] { width:100%; accent-color:var(--accent); margin-bottom:12px; cursor:pointer; }
+    .score { display:flex; align-items:center; gap:16px; background:#0a111a; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px; }
+    .ring { width:68px; height:68px; border-radius:50%; border:4px solid var(--accent); display:grid; place-items:center; font-size:1.45rem; font-weight:800; flex-shrink:0; }
+    .metrics { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+    .m { background:#0a111a; border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .m .k { font-size:0.74rem; color:var(--muted); }
+    .m .v { font-size:1.15rem; font-weight:800; margin-top:2px; }
+    pre { background:#060a0f; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.79rem; color:#a7f3d0; overflow-x:auto; margin:0; font-family:ui-monospace,monospace; }
+    .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .btn { background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.45); color:#d1fae5; border-radius:7px; padding:5px 11px; cursor:pointer; font-size:0.78rem; font-weight:600; }
+    .cta { margin-top:18px; padding:16px 20px; border-radius:var(--r); background:linear-gradient(135deg,rgba(16,185,129,0.16),rgba(6,182,212,0.14)); border:1px solid rgba(16,185,129,0.45); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .cta a { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#041511; text-decoration:none; padding:10px 16px; border-radius:10px; font-weight:700; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="dot">PL</div><span>Release Verification &amp; Rollback Risk Scorecard</span></div>
+      <span class="badge">Interactive Engineering Funnel Prototype · Built for Proofline</span>
+    </div>
+    <h1>Grade your deployment verification pipeline in 20 seconds.</h1>
+    <p class="sub">Check which automated post-deploy proofs your team currently enforces and quantify the engineering time lost to manual release checks and rollback incidents.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Current Release Verification Controls</h2>
+        <div id="controls">
+          <label class="chk"><input type="checkbox" value="20" checked /> Automated PR preview smoke tests before merge</label>
+          <label class="chk"><input type="checkbox" value="20" /> Real-time error-rate &amp; latency verification post-deploy</label>
+          <label class="chk"><input type="checkbox" value="20" /> Automated rollback trigger on regression spike</label>
+          <label class="chk"><input type="checkbox" value="20" /> Audit trail linking every commit to live verification proof</label>
+          <label class="chk"><input type="checkbox" value="20" /> Zero-touch verification across Sentry / Datadog / Logs</label>
+        </div>
+
+        <div class="sh"><span>Production Deploys / Week</span><strong id="v-dep">25 deploys/wk</strong></div>
+        <input type="range" id="dep" min="2" max="150" step="1" value="25" />
+
+        <div class="sh"><span>Manual Verification Minutes / Deploy</span><strong id="v-min">15 min</strong></div>
+        <input type="range" id="mins" min="5" max="60" step="5" value="15" />
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Verification Maturity &amp; Cost of Manual Checks</h2>
+          <div class="score">
+            <div class="ring" id="ring">20</div>
+            <div><strong id="verdict">High Silent-Regression Exposure</strong><div id="v-sub" style="font-size:0.84rem;color:var(--muted);"></div></div>
+          </div>
+          <div class="metrics">
+            <div class="m"><div class="k">Eng Hours Spent Verifying / Mo</div><div class="v" id="o-hrs">0 hrs</div></div>
+            <div class="m"><div class="k">Annualized Manual QA Cost</div><div class="v" style="color:var(--warn);" id="o-cost">$0</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2 style="margin:0;">Exportable Gap Report (Markdown)</h2><button class="btn" id="copy-btn">Copy Report</button></div>
+          <pre id="rep-out"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div><strong>Ship faster with automated proof on every deploy.</strong><div style="font-size:0.85rem;color:var(--muted);">Built as a free zero-dependency lead-magnet prototype for Proofline (proofline.sh).</div></div>
+      <a href="https://proofline.sh/" target="_blank" rel="noopener">Visit Proofline →</a>
+    </div>
+  </div>
+  <script>
+    const chks = [...document.querySelectorAll('#controls input')];
+    const depEl = document.getElementById('dep'), minEl = document.getElementById('mins');
+    function render() {
+      const score = chks.reduce((s, c) => s + (c.checked ? Number(c.value) : 0), 0);
+      const dep = Number(depEl.value), mins = Number(minEl.value);
+      const moHrs = Math.round((dep * 4.33 * mins) / 60);
+      const yrCost = moHrs * 12 * 95;
+      document.getElementById('v-dep').textContent = dep + ' deploys/wk';
+      document.getElementById('v-min').textContent = mins + ' min';
+      const ring = document.getElementById('ring');
+      ring.textContent = score;
+      ring.style.borderColor = score >= 80 ? '#10b981' : score >= 40 ? '#f59e0b' : '#ef4444';
+      ring.style.color = ring.style.borderColor;
+      document.getElementById('verdict').textContent = score >= 80 ? 'Strong Automated Verification' : score >= 40 ? 'Partial Coverage — Manual Gaps Remain' : 'High Silent-Regression Exposure';
+      document.getElementById('v-sub').textContent = `${5 - chks.filter(c => c.checked).length} verification gap(s) open across ${dep} weekly deploys.`;
+      document.getElementById('o-hrs').textContent = moHrs + ' hrs/mo';
+      document.getElementById('o-cost').textContent = '$' + yrCost.toLocaleString('en-US') + '/yr';
+      const missing = chks.filter(c => !c.checked).map(c => '- [ ] ' + c.parentElement.textContent.trim());
+      document.getElementById('rep-out').textContent = `## Release Verification Scorecard (${score}/100)\nDeploys/wk: ${dep} | Manual check load: ${moHrs} hrs/mo (~$${yrCost.toLocaleString('en-US')}/yr)\n\n### Missing Controls\n${missing.length ? missing.join('\n') : '- All core automated verification controls active.'}`;
+    }
+    [depEl, minEl, ...chks].forEach(e => e.addEventListener('input', render));
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('rep-out').textContent);
+      const b = document.getElementById('copy-btn'); b.textContent = 'Copied!'; setTimeout(() => b.textContent = 'Copy Report', 1200);
+    });
+    render();
+  </script>
+</body>
+</html>
