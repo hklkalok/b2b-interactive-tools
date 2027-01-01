@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dental Practice &amp; DSO RCM ROI Calculator — Prototype for DocsDocs</title>
+  <style>
+    :root { --bg:#070d14; --panel:#0f1824; --border:#20344c; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --accent2:#2dd4bf; --good:#10b981; --r:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:radial-gradient(circle at top right,#0c4a6e 0%,var(--bg) 48%); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1060px; margin:0 auto; padding:28px 20px 64px; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; }
+    .dot { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:grid; place-items:center; color:#041624; font-weight:800; }
+    .badge { font-size:0.75rem; padding:4px 10px; border-radius:999px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.45); color:#bae6fd; }
+    h1 { font-size:clamp(1.6rem,3vw,2.2rem); margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0 0 22px; max-width:780px; }
+    .grid { display:grid; grid-template-columns:1fr 1.05fr; gap:18px; }
+    @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--r); padding:20px; margin-bottom:16px; }
+    .card h2 { margin:0 0 12px; font-size:1.05rem; }
+    .sh { display:flex; justify-content:space-between; font-size:0.86rem; margin:12px 0 4px; }
+    .sh strong { color:#7dd3fc; }
+    input[type="range"], select { width:100%; accent-color:var(--accent); cursor:pointer; }
+    select { background:#09111b; color:var(--text); border:1px solid var(--border); border-radius:9px; padding:9px 11px; margin-bottom:10px; font-size:0.88rem; }
+    .metrics { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+    .m { background:#09111b; border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .m .k { font-size:0.74rem; color:var(--muted); }
+    .m .v { font-size:1.18rem; font-weight:800; margin-top:2px; }
+    .good { color:var(--good); }
+    pre { background:#050a10; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.79rem; color:#bae6fd; overflow-x:auto; margin:0; font-family:ui-monospace,monospace; }
+    .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .btn { background:rgba(56,189,248,0.2); border:1px solid rgba(56,189,248,0.45); color:#e0f2fe; border-radius:7px; padding:5px 11px; cursor:pointer; font-size:0.78rem; font-weight:600; }
+    .cta { margin-top:18px; padding:16px 20px; border-radius:var(--r); background:linear-gradient(135deg,rgba(56,189,248,0.16),rgba(45,212,191,0.14)); border:1px solid rgba(56,189,248,0.45); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .cta a { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#041624; text-decoration:none; padding:10px 16px; border-radius:10px; font-weight:700; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="dot">DD</div><span>Dental RCM &amp; Verification ROI Calculator</span></div>
+      <span class="badge">DSO &amp; Practice Funnel Tool · Built for DocsDocs</span>
+    </div>
+    <h1>Quantify recovered claims &amp; front-desk hours saved before your demo.</h1>
+    <p class="sub">Plug in your clinic count, PMS, and monthly insurance claim volume to estimate recovered AR from denial automation and 5-minute automated benefits verification.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Practice / DSO Revenue Cycle Inputs</h2>
+        <label style="font-size:0.84rem;color:var(--muted);display:block;margin-bottom:5px;">Practice Management System (PMS)</label>
+        <select id="pms">
+          <option value="Open Dental">Open Dental</option>
+          <option value="Dentrix">Dentrix</option>
+          <option value="Eaglesoft">Eaglesoft</option>
+          <option value="Denticon">Denticon</option>
+          <option value="CareStack">CareStack</option>
+        </select>
+
+        <div class="sh"><span>Clinic Locations</span><strong id="v-clinics">4 clinics</strong></div>
+        <input type="range" id="clinics" min="1" max="50" step="1" value="4" />
+
+        <div class="sh"><span>Insurance Claims / Clinic / Month</span><strong id="v-claims">420 claims</strong></div>
+        <input type="range" id="claims" min="100" max="1500" step="20" value="420" />
+
+        <div class="sh"><span>Current Initial Denial / Rework Rate</span><strong id="v-denial">11%</strong></div>
+        <input type="range" id="denial" min="4" max="25" step="1" value="11" />
+
+        <div class="sh"><span>Avg Claim Value (USD)</span><strong id="v-val">$340</strong></div>
+        <input type="range" id="val" min="150" max="800" step="10" value="340" />
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Estimated Monthly &amp; Annual Impact</h2>
+          <div class="metrics">
+            <div class="m"><div class="k">Recovered AR / Month</div><div class="v good" id="o-ar">$0</div></div>
+            <div class="m"><div class="k">Front-Desk Hours Saved / Mo</div><div class="v" id="o-hrs">0 hrs</div></div>
+            <div class="m"><div class="k">Annualized Staff Savings</div><div class="v" style="color:#7dd3fc;" id="o-staff">$0/yr</div></div>
+            <div class="m"><div class="k">Total Annual RCM Impact</div><div class="v good" id="o-tot">$0/yr</div></div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);" id="o-note"></div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2 style="margin:0;">Exportable DSO ROI Summary</h2><button class="btn" id="copy-btn">Copy Summary</button></div>
+          <pre id="rep-out"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div><strong>Verification done in 5 minutes — claims followed up &amp; posted cleanly.</strong><div style="font-size:0.85rem;color:var(--muted);">Built as a free zero-dependency lead-magnet prototype for DocsDocs (docs-docs.com).</div></div>
+      <a href="https://docs-docs.com/" target="_blank" rel="noopener">Visit DocsDocs →</a>
+    </div>
+  </div>
+  <script>
+    const pmsEl=document.getElementById('pms'), clEl=document.getElementById('clinics'), cmEl=document.getElementById('claims'), dnEl=document.getElementById('denial'), vlEl=document.getElementById('val');
+    function render(){
+      const pms=pmsEl.value, clinics=Number(clEl.value), claims=Number(cmEl.value), denial=Number(dnEl.value)/100, avgVal=Number(vlEl.value);
+      document.getElementById('v-clinics').textContent=clinics+(clinics===1?' clinic':' clinics');
+      document.getElementById('v-claims').textContent=claims.toLocaleString('en-US')+' claims';
+      document.getElementById('v-denial').textContent=Math.round(denial*100)+'%';
+      document.getElementById('v-val').textContent='$'+avgVal;
+      const totClaims=clinics*claims;
+      const deniedVal=totClaims*denial*avgVal;
+      const recoveredMo=Math.round(deniedVal*0.42);
+      const savedHrsMo=Math.round((totClaims*9)/60); // ~9 min saved per claim across verification + posting + follow-up
+      const staffYr=Math.round(savedHrsMo*12*28);
+      const totalYr=recoveredMo*12 + staffYr;
+      document.getElementById('o-ar').textContent='$'+recoveredMo.toLocaleString('en-US')+'/mo';
+      document.getElementById('o-hrs').textContent=savedHrsMo.toLocaleString('en-US')+' hrs/mo';
+      document.getElementById('o-staff').textContent='$'+staffYr.toLocaleString('en-US')+'/yr';
+      document.getElementById('o-tot').textContent='$'+totalYr.toLocaleString('en-US')+'/yr';
+      document.getElementById('o-note').textContent=`Models 42% denial-recovery lift + 9 min/claim saved across ${totClaims.toLocaleString('en-US')} monthly ${pms} claims at $28/hr billing labor.`;
+      document.getElementById('rep-out').textContent=`## DocsDocs Dental RCM ROI Estimate\nPMS: ${pms} | Clinics: ${clinics} | Monthly Claims: ${totClaims.toLocaleString('en-US')}\nBaseline Denial Rate: ${Math.round(denial*100)}% | Avg Claim: $${avgVal}\n\n- Est. Monthly AR Recovered: $${recoveredMo.toLocaleString('en-US')}/mo\n- Front-Desk / Billing Time Reclaimed: ${savedHrsMo.toLocaleString('en-US')} hrs/mo ($${staffYr.toLocaleString('en-US')}/yr)\n- Combined Annual Revenue-Cycle Lift: $${totalYr.toLocaleString('en-US')}/yr\n\nRecommended rollout: Connect ${pms} -> automate pre-visit verification -> enable denial appeal queue.`;
+    }
+    [pmsEl,clEl,cmEl,dnEl,vlEl].forEach(e=>e.addEventListener('input',render));
+    document.getElementById('copy-btn').addEventListener('click',()=>{
+      navigator.clipboard?.writeText(document.getElementById('rep-out').textContent);
+      const b=document.getElementById('copy-btn'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy Summary',1200);
+    });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAD API &amp; CNC Machining Beta Cost Estimator — Prototype for Zoo</title>
+  <style>
+    :root { --bg:#070c0a; --panel:#0f1713; --border:#1f3329; --text:#f0fdf4; --muted:#94a3b8; --accent:#22c55e; --accent2:#14b8a6; --warn:#facc15; --r:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:radial-gradient(circle at top right,#052e16 0%,var(--bg) 48%); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1060px; margin:0 auto; padding:28px 20px 64px; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; }
+    .dot { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:grid; place-items:center; color:#041a0d; font-weight:800; }
+    .badge { font-size:0.75rem; padding:4px 10px; border-radius:999px; background:rgba(34,197,94,0.16); border:1px solid rgba(34,197,94,0.45); color:#bbf7d0; }
+    h1 { font-size:clamp(1.6rem,3vw,2.2rem); margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0 0 22px; max-width:780px; }
+    .grid { display:grid; grid-template-columns:1fr 1.05fr; gap:18px; }
+    @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--r); padding:20px; margin-bottom:16px; }
+    .card h2 { margin:0 0 12px; font-size:1.05rem; }
+    .sh { display:flex; justify-content:space-between; font-size:0.86rem; margin:12px 0 4px; }
+    .sh strong { color:#86efac; }
+    input[type="range"], select { width:100%; accent-color:var(--accent); cursor:pointer; }
+    select { background:#09100c; color:var(--text); border:1px solid var(--border); border-radius:9px; padding:9px 11px; margin-bottom:10px; font-size:0.88rem; }
+    .metrics { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+    .m { background:#09100c; border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .m .k { font-size:0.74rem; color:var(--muted); }
+    .m .v { font-size:1.18rem; font-weight:800; margin-top:2px; }
+    pre { background:#050907; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.78rem; color:#86efac; overflow-x:auto; margin:0; font-family:ui-monospace,monospace; }
+    .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .btn { background:rgba(34,197,94,0.2); border:1px solid rgba(34,197,94,0.45); color:#dcfce7; border-radius:7px; padding:5px 11px; cursor:pointer; font-size:0.78rem; font-weight:600; }
+    .cta { margin-top:18px; padding:16px 20px; border-radius:var(--r); background:linear-gradient(135deg,rgba(34,197,94,0.16),rgba(20,184,166,0.14)); border:1px solid rgba(34,197,94,0.45); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .cta a { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#041a0d; text-decoration:none; padding:10px 16px; border-radius:10px; font-weight:700; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="dot">ZO</div><span>CAD API &amp; CNC Machining Beta Estimator</span></div>
+      <span class="badge">Hardware DevTools Lead Magnet · Built for Zoo (zoo.dev)</span>
+    </div>
+    <h1>Size your parametric CAD API &amp; CNC prototype batch in seconds.</h1>
+    <p class="sub">Estimate CNC machining unit cost, Zookeeper / MCP API pipeline volume, and generate a ready-to-run starter KCL + MCP workflow config.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Part &amp; Automation Parameters</h2>
+        <label style="font-size:0.84rem;color:var(--muted);display:block;margin-bottom:5px;">Stock Material</label>
+        <select id="mat">
+          <option value="1.0|6061-T6 Aluminum">Aluminum 6061-T6 (Standard Prototype)</option>
+          <option value="1.45|304 Stainless Steel">Stainless Steel 304 (Structural)</option>
+          <option value="2.3|Ti-6Al-4V Titanium">Titanium Ti-6Al-4V (Aerospace)</option>
+          <option value="0.72|Acetal Delrin">Delrin / Acetal POM (Low-Friction Polymer)</option>
+        </select>
+
+        <label style="font-size:0.84rem;color:var(--muted);display:block;margin-bottom:5px;">Machining Complexity</label>
+        <select id="cplx">
+          <option value="1.0|3-Axis Bracket">3-Axis Standard (±0.125 mm)</option>
+          <option value="1.55|3+2 Indexed Housing">3+2 Multi-Face Housing (±0.05 mm)</option>
+          <option value="2.2|5-Axis Contoured">5-Axis Continuous Aerospace (±0.025 mm)</option>
+        </select>
+
+        <div class="sh"><span>Prototype Batch Quantity</span><strong id="v-qty">10 units</strong></div>
+        <input type="range" id="qty" min="1" max="100" step="1" value="10" />
+
+        <div class="sh"><span>Monthly CAD API / Zookeeper MCP Calls</span><strong id="v-api">2,500 calls/mo</strong></div>
+        <input type="range" id="api" min="100" max="25000" step="100" value="2500" />
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Estimated Machining &amp; API Budget</h2>
+          <div class="metrics">
+            <div class="m"><div class="k">Est. Unit Price (CNC Beta)</div><div class="v" style="color:#86efac;" id="o-unit">$0</div></div>
+            <div class="m"><div class="k">Total Batch Estimate</div><div class="v" id="o-batch">$0</div></div>
+            <div class="m"><div class="k">Est. API / MCP Usage</div><div class="v" style="color:var(--warn);" id="o-api">$0/mo</div></div>
+            <div class="m"><div class="k">Typical Lead Time</div><div class="v" id="o-lead">5–7 days</div></div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);" id="o-note"></div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2 style="margin:0;">Starter KCL + MCP Pipeline Spec</h2><button class="btn" id="copy-btn">Copy Snippet</button></div>
+          <pre id="code-out"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div><strong>Design, automate, analyze, and manufacture in one workspace.</strong><div style="font-size:0.85rem;color:var(--muted);">Built as a free zero-dependency prototype for Zoo (zoo.dev).</div></div>
+      <a href="https://zoo.dev/" target="_blank" rel="noopener">Visit Zoo →</a>
+    </div>
+  </div>
+  <script>
+    const matEl=document.getElementById('mat'), cplxEl=document.getElementById('cplx'), qtyEl=document.getElementById('qty'), apiEl=document.getElementById('api');
+    function render(){
+      const [mMult, mName]=matEl.value.split('|');
+      const [cMult, cName]=cplxEl.value.split('|');
+      const qty=Number(qtyEl.value), calls=Number(apiEl.value);
+      document.getElementById('v-qty').textContent=qty+(qty===1?' unit':' units');
+      document.getElementById('v-api').textContent=calls.toLocaleString('en-US')+' calls/mo';
+      const setup=115*Number(cMult);
+      const volumeDiscount=Math.max(0.48, 1 - Math.log10(qty)*0.24);
+      const unit=Math.round((setup/qty) + (38*Number(mMult)*Number(cMult)*volumeDiscount));
+      const batch=unit*qty;
+      const apiCost=Math.round(calls*0.018);
+      const lead=Number(cMult)>1.8 ? '8–12 business days' : qty>40 ? '7–10 business days' : '4–6 business days';
+      document.getElementById('o-unit').textContent='$'+unit.toLocaleString('en-US');
+      document.getElementById('o-batch').textContent='$'+batch.toLocaleString('en-US');
+      document.getElementById('o-api').textContent='$'+apiCost.toLocaleString('en-US')+'/mo';
+      document.getElementById('o-lead').textContent=lead;
+      document.getElementById('o-note').textContent=`Rough planning band for ${qty}x ${mName} (${cName}) + ${calls.toLocaleString('en-US')} automated CAD/STEP generations/mo.`;
+      document.getElementById('code-out').textContent=`// starter-part.kcl — ${mName} (${cName})\n@settings(defaultLengthUnit = mm)\nconst wall = 4.0\nconst width = 65.0\nconst height = 42.0\n\n// MCP / CI Quote Pipeline\n// batch_qty: ${qty} | est_unit_usd: $${unit} | lead_time: ${lead}\n// monthly_api_budget: ~$${apiCost}/mo (${calls.toLocaleString('en-US')} calls)\n// Next: export STEP via Zoo API -> submit to CNC Beta DFM check`;
+    }
+    [matEl,cplxEl,qtyEl,apiEl].forEach(e=>e.addEventListener('input',render));
+    document.getElementById('copy-btn').addEventListener('click',()=>{
+      navigator.clipboard?.writeText(document.getElementById('code-out').textContent);
+      const b=document.getElementById('copy-btn'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy Snippet',1200);
+    });
+    render();
+  </script>
+</body>
+</html>

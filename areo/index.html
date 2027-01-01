@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail Floor Robotics &amp; Restocking ROI Calculator — Prototype for AREO</title>
+  <style>
+    :root { --bg:#080a0f; --panel:#111520; --border:#242c40; --text:#f3f4f6; --muted:#9ca3af; --accent:#f97316; --accent2:#fbbf24; --good:#10b981; --r:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:radial-gradient(circle at top right,#431407 0%,var(--bg) 48%); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1060px; margin:0 auto; padding:28px 20px 64px; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; }
+    .dot { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:grid; place-items:center; color:#1f0d03; font-weight:800; }
+    .badge { font-size:0.75rem; padding:4px 10px; border-radius:999px; background:rgba(249,115,22,0.16); border:1px solid rgba(249,115,22,0.45); color:#fed7aa; }
+    h1 { font-size:clamp(1.6rem,3vw,2.2rem); margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0 0 22px; max-width:780px; }
+    .grid { display:grid; grid-template-columns:1fr 1.05fr; gap:18px; }
+    @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--r); padding:20px; margin-bottom:16px; }
+    .card h2 { margin:0 0 12px; font-size:1.05rem; }
+    .sh { display:flex; justify-content:space-between; font-size:0.86rem; margin:12px 0 4px; }
+    .sh strong { color:#fdba74; }
+    input[type="range"], select { width:100%; accent-color:var(--accent); cursor:pointer; }
+    select { background:#0b0e16; color:var(--text); border:1px solid var(--border); border-radius:9px; padding:9px 11px; margin-bottom:10px; font-size:0.88rem; }
+    .metrics { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+    .m { background:#0b0e16; border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .m .k { font-size:0.74rem; color:var(--muted); }
+    .m .v { font-size:1.2rem; font-weight:800; margin-top:2px; }
+    .good { color:var(--good); }
+    pre { background:#07090e; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.79rem; color:#fed7aa; overflow-x:auto; margin:0; font-family:ui-monospace,monospace; }
+    .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .btn { background:rgba(249,115,22,0.2); border:1px solid rgba(249,115,22,0.45); color:#ffedd5; border-radius:7px; padding:5px 11px; cursor:pointer; font-size:0.78rem; font-weight:600; }
+    .cta { margin-top:18px; padding:16px 20px; border-radius:var(--r); background:linear-gradient(135deg,rgba(249,115,22,0.16),rgba(251,191,36,0.12)); border:1px solid rgba(249,115,22,0.45); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .cta a { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#1f0d03; text-decoration:none; padding:10px 16px; border-radius:10px; font-weight:700; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="dot">AR</div><span>Retail Floor Robotics &amp; Restocking ROI Calculator</span></div>
+      <span class="badge">Interactive Store-Ops Pilot Tool · Built for AREO</span>
+    </div>
+    <h1>Model physical AI payback across your retail fleet in 20 seconds.</h1>
+    <p class="sub">Estimate night-shift restocking hours reclaimed, out-of-stock revenue recovered, and pilot payback period before deploying autonomous retail floor units.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Store Fleet &amp; Shift Profile</h2>
+        <label style="font-size:0.84rem;color:var(--muted);display:block;margin-bottom:5px;">Store Format</label>
+        <select id="fmt">
+          <option value="1.0">Grocery / Supermarket (High SKU Velocity)</option>
+          <option value="0.85">Drugstore / Pharmacy (Small-Item Shelving)</option>
+          <option value="1.25">Hypermarket / Big-Box Retail</option>
+          <option value="0.9">Convenience / Urban Micro-Store</option>
+        </select>
+
+        <div class="sh"><span>Pilot / Fleet Store Count</span><strong id="v-stores">12 stores</strong></div>
+        <input type="range" id="stores" min="1" max="150" step="1" value="12" />
+
+        <div class="sh"><span>Restocking &amp; Shelf-Audit Hrs / Store / Day</span><strong id="v-hrs">14 hrs/day</strong></div>
+        <input type="range" id="hrs" min="4" max="40" step="1" value="14" />
+
+        <div class="sh"><span>Loaded Night-Shift Hourly Labor Cost (EUR)</span><strong id="v-wage">€24/hr</strong></div>
+        <input type="range" id="wage" min="14" max="45" step="1" value="24" />
+
+        <div class="sh"><span>Estimated Automation Coverage</span><strong id="v-cov">55%</strong></div>
+        <input type="range" id="cov" min="25" max="80" step="5" value="55" />
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Projected Fleet Impact</h2>
+          <div class="metrics">
+            <div class="m"><div class="k">Annual Labor Reclaimed</div><div class="v good" id="o-lab">€0</div></div>
+            <div class="m"><div class="k">Hours Saved / Month</div><div class="v" id="o-hrs">0 hrs</div></div>
+            <div class="m"><div class="k">Est. OOS Margin Lift / Yr</div><div class="v" style="color:#fdba74;" id="o-oos">€0</div></div>
+            <div class="m"><div class="k">Est. Pilot Payback</div><div class="v good" id="o-pay">0 mos</div></div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);" id="o-note"></div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2 style="margin:0;">Exportable Pilot Business Case</h2><button class="btn" id="copy-btn">Copy Brief</button></div>
+          <pre id="brief-out"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div><strong>Robots that work in the real world — learning every shift.</strong><div style="font-size:0.85rem;color:var(--muted);">Built as a free zero-dependency pilot scoping prototype for AREO (goareo.com).</div></div>
+      <a href="https://goareo.com/" target="_blank" rel="noopener">Visit AREO →</a>
+    </div>
+  </div>
+  <script>
+    const fmtEl=document.getElementById('fmt'), storesEl=document.getElementById('stores'), hrsEl=document.getElementById('hrs'), wageEl=document.getElementById('wage'), covEl=document.getElementById('cov');
+    function render(){
+      const mult=Number(fmtEl.value), stores=Number(storesEl.value), hrs=Number(hrsEl.value), wage=Number(wageEl.value), cov=Number(covEl.value)/100;
+      document.getElementById('v-stores').textContent=stores+(stores===1?' store':' stores');
+      document.getElementById('v-hrs').textContent=hrs+' hrs/day';
+      document.getElementById('v-wage').textContent='€'+wage+'/hr';
+      document.getElementById('v-cov').textContent=Math.round(cov*100)+'%';
+      const moHrs=Math.round(stores*hrs*30*cov);
+      const yrLabor=Math.round(moHrs*12*wage);
+      const yrOos=Math.round(stores*4200*mult*cov);
+      const fleetMonthlyCost=stores*1950;
+      const netMonthly=(yrLabor+yrOos)/12 - fleetMonthlyCost;
+      const setupCost=stores*6500;
+      const payback=netMonthly>0 ? Math.max(1.5, setupCost/netMonthly) : 24;
+      document.getElementById('o-lab').textContent='€'+yrLabor.toLocaleString('en-US');
+      document.getElementById('o-hrs').textContent=moHrs.toLocaleString('en-US')+' hrs/mo';
+      document.getElementById('o-oos').textContent='€'+yrOos.toLocaleString('en-US');
+      document.getElementById('o-pay').textContent=payback<24 ? payback.toFixed(1)+' mos' : '24+ mos';
+      document.getElementById('o-note').textContent=`Assumes 1 autonomous unit/store (est. €1,950/mo RaaS + €6,500 onboarding). Combined annual value: €${(yrLabor+yrOos).toLocaleString('en-US')}.`;
+      const fmtName=fmtEl.options[fmtEl.selectedIndex].text;
+      document.getElementById('brief-out').textContent=`## AREO Retail Robotics Pilot Estimate\nFormat: ${fmtName}\nFleet Size: ${stores} store(s) | Shift Load: ${hrs} hrs/store/day @ €${wage}/hr\nAutomation Coverage: ${Math.round(cov*100)}%\n\n- Reclaimed Staff Time: ${moHrs.toLocaleString('en-US')} hrs/month\n- Annual Labor Savings: €${yrLabor.toLocaleString('en-US')}\n- Est. Out-of-Stock Recovery Lift: €${yrOos.toLocaleString('en-US')}/yr\n- Estimated Pilot Payback: ${payback<24 ? payback.toFixed(1)+' months' : '24+ months'}\n\nNext step: Run a 30-day 2-store live shift pilot with baseline shelf-audit metrics.`;
+    }
+    [fmtEl,storesEl,hrsEl,wageEl,covEl].forEach(e=>e.addEventListener('input',render));
+    document.getElementById('copy-btn').addEventListener('click',()=>{
+      navigator.clipboard?.writeText(document.getElementById('brief-out').textContent);
+      const b=document.getElementById('copy-btn'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy Brief',1200);
+    });
+    render();
+  </script>
+</body>
+</html>
