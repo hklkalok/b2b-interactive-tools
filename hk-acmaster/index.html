@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冷氣師｜30秒自助洗冷氣計價器（互動示範 Demo）</title>
+  <style>
+    :root {
+      --bg: #f4f8fc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --brand: #0284c7;
+      --brand-dark: #0369a1;
+      --wa: #16a34a;
+      --wa-dark: #15803d;
+      --accent: #ea580c;
+      --border: #e2e8f0;
+      --r: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0369a1, #0ea5e9);
+      color: #fff;
+      padding: 22px 18px 26px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .header p { margin: 0; font-size: 0.9rem; opacity: 0.92; }
+    .wrap { max-width: 560px; margin: -16px auto 0; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(15,23,42,0.05);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; justify-content: space-between; align-items: center; }
+    .promo {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 10px;
+    }
+    .row:last-child { border-bottom: none; padding-bottom: 0; }
+    .item-name { font-weight: 700; font-size: 0.94rem; }
+    .item-sub { font-size: 0.78rem; color: var(--muted); }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .stepper button {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stepper button:active { background: #e2e8f0; }
+    .stepper span { min-width: 22px; text-align: center; font-weight: 800; font-size: 1rem; }
+    .field { margin-top: 10px; }
+    .field label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    .chk {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .chk input { width: 18px; height: 18px; accent-color: var(--brand); }
+    .summary {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      border-radius: var(--r);
+      padding: 20px 18px;
+      margin-bottom: 14px;
+    }
+    .sum-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+    .sum-label { font-size: 0.86rem; color: #94a3b8; }
+    .orig-price { font-size: 0.9rem; color: #94a3b8; text-decoration: line-through; margin-right: 8px; }
+    .final-price { font-size: 1.9rem; font-weight: 900; color: #38bdf8; }
+    .save-badge {
+      display: inline-block;
+      background: rgba(34,197,94,0.2);
+      border: 1px solid rgba(34,197,94,0.5);
+      color: #86efac;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .breakdown {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 10px;
+      margin-bottom: 14px;
+      white-space: pre-line;
+    }
+    .wa-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--wa), #22c55e);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 14px 16px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(22,163,74,0.35);
+    }
+    .wa-btn:hover { background: var(--wa-dark); }
+    .note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="pill">❄️ 冷氣師 acmaster.com.hk · 90天保養</div>
+    <h1>30秒自助洗冷氣計價器</h1>
+    <p>揀齊機型同部數，自動計埋多機優惠，一鍵 WhatsApp 預約！</p>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="promo" id="promo-banner">🔥 2部或以上即享 7 折｜10部或以上低至 $450/部</div>
+      <h2>1. 選擇要清洗嘅冷氣機型</h2>
+
+      <div class="row">
+        <div>
+          <div class="item-name">窗口式冷氣機</div>
+          <div class="item-sub">原價 $750/部 · 2部以上7折 $525</div>
+        </div>
+        <div class="stepper">
+          <button type="button" data-k="win" data-d="-1">−</button>
+          <span id="c-win">1</span>
+          <button type="button" data-k="win" data-d="1">+</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="item-name">分體式冷氣機</div>
+          <div class="item-sub">原價 $750/部 · 2部以上7折 $525</div>
+        </div>
+        <div class="stepper">
+          <button type="button" data-k="split" data-d="-1">−</button>
+          <span id="c-split">1</span>
+          <button type="button" data-k="split" data-d="1">+</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="item-name">四面出風分體機</div>
+          <div class="item-sub">原價 $980/部 · 2部以上7折 $686</div>
+        </div>
+        <div class="stepper">
+          <button type="button" data-k="cass" data-d="-1">−</button>
+          <span id="c-cass">0</span>
+          <button type="button" data-k="cass" data-d="1">+</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="item-name">風喉式分體機</div>
+          <div class="item-sub">原價 $1,330/部 · 2部以上7折 $931</div>
+        </div>
+        <div class="stepper">
+          <button type="button" data-k="duct" data-d="-1">−</button>
+          <span id="c-duct">0</span>
+          <button type="button" data-k="duct" data-d="1">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 地區及額外資料（方便師傅即刻覆實期）</h2>
+      <div class="field">
+        <label for="dist">所在區域</label>
+        <select id="dist">
+          <option value="九龍區">九龍區</option>
+          <option value="香港島">香港島</option>
+          <option value="新界區（屋苑）">新界區（屋苑）</option>
+          <option value="村屋／偏遠地區（東涌／愉景灣等）">村屋／偏遠地區（東涌／愉景灣等）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="slot">心水預約時段</label>
+        <select id="slot">
+          <option value="平日日間（最快安排）">平日日間（最快安排）</option>
+          <option value="星期六／日">星期六／日</option>
+          <option value="任何時段都可以">任何時段都可以</option>
+        </select>
+      </div>
+      <label class="chk">
+        <input type="checkbox" id="outdoor" />
+        需要順便查詢清洗室外散熱機／檢查滴水問題
+      </label>
+    </div>
+
+    <div class="summary">
+      <div class="sum-top">
+        <span class="sum-label">估算清洗總價（HKD）</span>
+        <div>
+          <span class="orig-price" id="orig-price"></span>
+          <span class="final-price" id="final-price">$1,050</span>
+        </div>
+      </div>
+      <div class="save-badge" id="save-badge">已自動套用 2 部或以上 7 折優惠！</div>
+      <div class="breakdown" id="breakdown"></div>
+      <a class="wa-btn" id="wa-btn" href="#" target="_blank" rel="noopener">💬 一鍵 WhatsApp 傳送報價單預約</a>
+    </div>
+
+    <div class="note">
+      * 此為按 acmaster.com.hk 公開價目表製作嘅互動計價示範 Demo（實際報價以冷氣師 WhatsApp 確認為準）。
+    </div>
+  </div>
+
+  <script>
+    const state = { win: 1, split: 1, cass: 0, duct: 0 };
+    const meta = {
+      win:   { name: '窗口式冷氣機', price: 750, bulk10: 450 },
+      split: { name: '分體式冷氣機', price: 750, bulk10: 450 },
+      cass:  { name: '四面出風分體機', price: 980, bulk10: 686 },
+      duct:  { name: '風喉式分體機', price: 1330, bulk10: 931 }
+    };
+
+    function render() {
+      const totalUnits = state.win + state.split + state.cass + state.duct;
+      let origTotal = 0;
+      let finalTotal = 0;
+      const lines = [];
+
+      Object.keys(state).forEach(k => {
+        document.getElementById('c-' + k).textContent = state[k];
+        const qty = state[k];
+        if (!qty) return;
+        const m = meta[k];
+        origTotal += qty * m.price;
+        let unitPrice = m.price;
+        if (totalUnits >= 10) unitPrice = m.bulk10;
+        else if (totalUnits >= 2) unitPrice = Math.round(m.price * 0.7);
+        finalTotal += qty * unitPrice;
+        lines.push(`• ${m.name} × ${qty} 部（$${unitPrice}/部）= $${(qty * unitPrice).toLocaleString()}`);
+      });
+
+      const dist = document.getElementById('dist').value;
+      const slot = document.getElementById('slot').value;
+      const outdoor = document.getElementById('outdoor').checked;
+
+      const origEl = document.getElementById('orig-price');
+      const finalEl = document.getElementById('final-price');
+      const badgeEl = document.getElementById('save-badge');
+      const promoEl = document.getElementById('promo-banner');
+
+      if (totalUnits === 0) {
+        origEl.textContent = '';
+        finalEl.textContent = '$0';
+        badgeEl.textContent = '請先選擇最少 1 部冷氣機';
+        document.getElementById('breakdown').textContent = '按上面「+」號揀選冷氣機數量。';
+        document.getElementById('wa-btn').href = 'https://api.whatsapp.com/send?phone=85260397774&text=' + encodeURIComponent('你好，冷氣師，我想查詢洗冷氣預約。');
+        return;
+      }
+
+      const saved = origTotal - finalTotal;
+      origEl.textContent = saved > 0 ? `$${origTotal.toLocaleString()}` : '';
+      finalEl.textContent = `$${finalTotal.toLocaleString()}`;
+
+      if (totalUnits >= 10) {
+        badgeEl.textContent = `🎉 已享 10 部或以上特惠價！即慳 $${saved.toLocaleString()}`;
+        promoEl.textContent = `✅ 已達 ${totalUnits} 部：窗口／分體低至 $450/部！`;
+      } else if (totalUnits >= 2) {
+        badgeEl.textContent = `✅ 已自動套用 2 部或以上 7 折，即慳 $${saved.toLocaleString()}！`;
+        promoEl.textContent = `🔥 已享 7 折！加到 10 部更低至 $450/部`;
+      } else {
+        badgeEl.textContent = '💡 加多 1 部即刻全單 7 折（2部窗口/分體只需 $1,050）';
+        promoEl.textContent = '🔥 2部或以上即享 7 折｜10部或以上低至 $450/部';
+      }
+
+      const extraText = outdoor ? '\n• 額外備註：需查詢洗室外散熱機／檢查滴水' : '';
+      document.getElementById('breakdown').textContent =
+        lines.join('\n') + `\n• 地區：${dist}｜時段：${slot}` + extraText;
+
+      const waMsg =
+        `你好冷氣師，我喺自助計價器計好明細，想預約洗冷氣：\n` +
+        lines.join('\n') +
+        `\n估算總價：HK$${finalTotal.toLocaleString()}（共 ${totalUnits} 部）\n` +
+        `地區：${dist}\n心水時段：${slot}` +
+        (outdoor ? `\n備註：想順便問洗室外機／檢查滴水` : '') +
+        `\n請問邊日有期？`;
+
+      document.getElementById('wa-btn').href =
+        'https://api.whatsapp.com/send?phone=85260397774&text=' + encodeURIComponent(waMsg);
+    }
+
+    document.querySelectorAll('.stepper button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.k;
+        const d = Number(btn.dataset.d);
+        state[k] = Math.max(0, Math.min(30, state[k] + d));
+        render();
+      });
+    });
+    ['dist', 'slot', 'outdoor'].forEach(id => {
+      document.getElementById(id).addEventListener('change', render);
+    });
+    render();
+  </script>
+</body>
+</html>
