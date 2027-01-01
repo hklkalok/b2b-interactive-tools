@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prop-Firm Drawdown Guard &amp; Position Size Calculator</title>
+  <style>
+    :root { --bg:#080c14; --panel:#101726; --border:#24324d; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --accent2:#06b6d4; --warn:#f59e0b; --bad:#ef4444; --r:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:radial-gradient(circle at top right,#064e3b 0%,var(--bg) 52%); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1040px; margin:0 auto; padding:28px 20px 64px; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; }
+    .dot { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:grid; place-items:center; color:#04150d; font-weight:800; }
+    .badge { font-size:0.75rem; padding:4px 10px; border-radius:999px; background:rgba(34,197,94,0.16); border:1px solid rgba(34,197,94,0.45); color:#bbf7d0; }
+    h1 { font-size:clamp(1.6rem,3vw,2.2rem); margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0 0 22px; max-width:780px; }
+    .grid { display:grid; grid-template-columns:1fr 1.05fr; gap:18px; }
+    @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--r); padding:20px; margin-bottom:16px; }
+    .card h2 { margin:0 0 12px; font-size:1.05rem; }
+    label { display:block; font-size:0.84rem; color:var(--muted); font-weight:600; margin-bottom:6px; }
+    select, input[type="number"], input[type="range"] { width:100%; margin-bottom:14px; }
+    select, input[type="number"] { background:#0a101d; color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:0.92rem; }
+    input[type="range"] { accent-color:var(--accent); cursor:pointer; }
+    .sh { display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px; }
+    .sh strong { color:#86efac; }
+    .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+    .m { background:#0a101d; border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .m .k { font-size:0.74rem; color:var(--muted); }
+    .m .v { font-size:1.15rem; font-weight:800; margin-top:2px; }
+    .alert { padding:12px; border-radius:10px; font-size:0.86rem; background:#0a101d; border-left:3px solid var(--accent); margin-bottom:12px; }
+    .alert.warn { border-left-color:var(--warn); }
+    .alert.bad { border-left-color:var(--bad); }
+    table { width:100%; border-collapse:collapse; font-size:0.86rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-size:0.76rem; text-transform:uppercase; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="dot">PF</div><span>Prop-Firm Drawdown Guard &amp; Position Size Calculator</span></div>
+      <span class="badge">FTMO · Topstep · Apex · The5ers · FundedNext</span>
+    </div>
+    <h1>Protect your funded challenge before you place a single trade.</h1>
+    <p class="sub">Size positions to exact daily &amp; max drawdown limits, check consecutive-loss survival buffer, and enforce consistency-rule caps automatically.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Challenge Rules &amp; Risk Inputs</h2>
+        <label for="preset">Prop-Firm Rule Preset</label>
+        <select id="preset">
+          <option value="ftmo" selected>FTMO 2-Step (5% Daily / 10% Max / 10% Target)</option>
+          <option value="topstep">Topstep Futures (2% Daily / 4% Trailing / 6% Target)</option>
+          <option value="fundednext">FundedNext Stellar (5% Daily / 10% Max / 8% Target)</option>
+          <option value="the5ers">The5ers High Stakes (5% Daily / 10% Max / 8% Target)</option>
+        </select>
+
+        <label for="acct">Account Size (USD)</label>
+        <select id="acct">
+          <option value="10000">$10,000</option>
+          <option value="25000">$25,000</option>
+          <option value="50000">$50,000</option>
+          <option value="100000" selected>$100,000</option>
+          <option value="200000">$200,000</option>
+        </select>
+
+        <div class="sh"><span>Risk Per Trade (% of Account)</span><strong id="v-risk">0.50% ($500)</strong></div>
+        <input type="range" id="risk" min="0.1" max="2.5" step="0.1" value="0.5" />
+
+        <div class="sh"><span>Reward-to-Risk Ratio (R:R)</span><strong id="v-rr">2.0 R</strong></div>
+        <input type="range" id="rr" min="1.0" max="4.0" step="0.25" value="2.0" />
+
+        <label for="stop">Stop-Loss Distance (Pips / Points)</label>
+        <input type="number" id="stop" value="20" min="1" step="1" />
+
+        <label for="pv">Value per Pip / Point per 1.0 Lot ($)</label>
+        <input type="number" id="pv" value="10" min="0.1" step="0.5" />
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Exact Position Size &amp; Survival Buffer</h2>
+          <div class="metrics">
+            <div class="m"><div class="k">Exact Lot / Contracts</div><div class="v" id="o-lots">2.50</div></div>
+            <div class="m"><div class="k">Max Losses Before Daily Breach</div><div class="v" id="o-dloss">10</div></div>
+            <div class="m"><div class="k">Max Losses Before Blowout</div><div class="v" id="o-mloss">20</div></div>
+          </div>
+
+          <div class="alert" id="verdict"></div>
+
+          <table>
+            <thead><tr><th>Rule Metric</th><th>Allowed Limit</th><th>Safe Internal Cutoff (75%)</th></tr></thead>
+            <tbody id="rule-tbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const PRESETS = {
+      ftmo: { daily: 5, max: 10, target: 10, consistency: 40 },
+      topstep: { daily: 2, max: 4, target: 6, consistency: 50 },
+      fundednext: { daily: 5, max: 10, target: 8, consistency: 35 },
+      the5ers: { daily: 5, max: 10, target: 8, consistency: 40 }
+    };
+    const els = ['preset','acct','risk','rr','stop','pv'].map(id => document.getElementById(id));
+    function render() {
+      const p = PRESETS[els[0].value];
+      const acct = Number(els[1].value);
+      const riskPct = Number(els[2].value);
+      const rr = Number(els[3].value);
+      const stop = Math.max(0.1, Number(els[4].value) || 20);
+      const pv = Math.max(0.1, Number(els[5].value) || 10);
+
+      const riskUsd = acct * (riskPct / 100);
+      const targetUsd = acct * (p.target / 100);
+      const dailyUsd = acct * (p.daily / 100);
+      const maxUsd = acct * (p.max / 100);
+      const lots = riskUsd / (stop * pv);
+      const dailyStreak = Math.floor(dailyUsd / riskUsd);
+      const maxStreak = Math.floor(maxUsd / riskUsd);
+      const winsNeeded = Math.ceil(targetUsd / (riskUsd * rr));
+
+      document.getElementById('v-risk').textContent = `${riskPct.toFixed(1)}% ($${Math.round(riskUsd).toLocaleString('en-US')})`;
+      document.getElementById('v-rr').textContent = `${rr.toFixed(2)} R`;
+      document.getElementById('o-lots').textContent = lots.toFixed(2);
+      document.getElementById('o-dloss').textContent = dailyStreak + ' trades';
+      document.getElementById('o-mloss').textContent = maxStreak + ' trades';
+
+      const v = document.getElementById('verdict');
+      if (riskPct > p.daily * 0.4) {
+        v.className = 'alert bad';
+        v.innerHTML = `<strong>DANGER:</strong> ${riskPct.toFixed(1)}% risk per trade blows your ${p.daily}% daily limit in just ${dailyStreak} losses. Cut risk to ≤ ${(p.daily * 0.15).toFixed(2)}%.`;
+      } else if (riskPct > p.daily * 0.2) {
+        v.className = 'alert warn';
+        v.innerHTML = `<strong>MODERATE RISK:</strong> You survive ${dailyStreak} consecutive daily losses and need ${winsNeeded} net winning trades at ${rr}R to pass.`;
+      } else {
+        v.className = 'alert';
+        v.innerHTML = `<strong>PRO DISCIPLINE:</strong> High survival buffer (${maxStreak} consecutive losses to max DD). Needs ${winsNeeded} net winning trades at ${rr}R to hit +${p.target}%.`;
+      }
+
+      document.getElementById('rule-tbl').innerHTML = [
+        ['Daily Loss Limit', `$${dailyUsd.toLocaleString('en-US')} (${p.daily}%)`, `$${Math.round(dailyUsd*0.75).toLocaleString('en-US')} — Auto-Flatten`],
+        ['Max Account Drawdown', `$${maxUsd.toLocaleString('en-US')} (${p.max}%)`, `$${Math.round(maxUsd*0.75).toLocaleString('en-US')} — Cut Size 50%`],
+        ['Profit Target', `$${targetUsd.toLocaleString('en-US')} (+${p.target}%)`, `~${winsNeeded} net wins @ ${rr}R`],
+        ['Single-Day Consistency Cap', `${p.consistency}% of target`, `Max $${Math.round(targetUsd*(p.consistency/100)).toLocaleString('en-US')} profit / day`]
+      ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><strong>${r[2]}</strong></td></tr>`).join('');
+    }
+    els.forEach(e => e.addEventListener('input', render));
+    render();
+  </script>
+</body>
+</html>
