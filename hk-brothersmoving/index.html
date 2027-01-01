@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>好哥哥搬屋 Brothers Moving｜30秒搬屋清單及參考報價器（互動示範 Demo）</title>
+  <style>
+    :root { --bg:#faf8f5; --card:#ffffff; --ink:#18181b; --muted:#71717a; --brand:#d97706; --brand-dark:#b45309; --wa:#16a34a; --border:#e4e4e7; --r:16px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans TC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; padding-bottom:48px; }
+    .header { background:linear-gradient(135deg,#18181b,#27272a); color:#fff; padding:22px 18px 28px; text-align:center; }
+    .pill { display:inline-block; background:rgba(245,158,11,0.22); border:1px solid rgba(245,158,11,0.55); color:#fde68a; border-radius:999px; padding:4px 12px; font-size:0.78rem; font-weight:700; margin-bottom:10px; }
+    .header h1 { margin:0 0 6px; font-size:1.42rem; }
+    .header p { margin:0; font-size:0.88rem; color:#d4d4d8; }
+    .wrap { max-width:560px; margin:-16px auto 0; padding:0 14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:18px; margin-bottom:14px; box-shadow:0 6px 20px rgba(0,0,0,0.04); }
+    .card h2 { margin:0 0 12px; font-size:1.02rem; }
+    .field { margin-bottom:11px; }
+    .field label { display:block; font-size:0.83rem; font-weight:700; margin-bottom:5px; color:#3f3f46; }
+    select { width:100%; padding:10px 12px; border:1px solid #d4d4d8; border-radius:10px; font-size:0.92rem; background:#fff; color:var(--ink); }
+    .row { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #f4f4f5; gap:10px; }
+    .row:last-child { border-bottom:none; padding-bottom:0; }
+    .stepper { display:flex; align-items:center; gap:10px; }
+    .stepper button { width:34px; height:34px; border-radius:10px; border:1px solid #d4d4d8; background:#fafafa; font-size:1.1rem; font-weight:700; cursor:pointer; }
+    .stepper span { min-width:26px; text-align:center; font-weight:800; }
+    .chk { display:flex; align-items:center; gap:9px; margin-top:8px; font-size:0.88rem; cursor:pointer; background:#fafafa; padding:10px 12px; border-radius:10px; border:1px solid var(--border); }
+    .chk input { width:18px; height:18px; accent-color:var(--brand); }
+    .summary { background:linear-gradient(135deg,#18181b,#27272a); color:#fff; border-radius:var(--r); padding:20px 18px; margin-bottom:14px; }
+    .price-band { font-size:1.75rem; font-weight:900; color:#fbbf24; margin:4px 0 8px; }
+    .tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .tag { font-size:0.74rem; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,0.1); color:#e4e4e7; }
+    .breakdown { font-size:0.82rem; color:#d4d4d8; border-top:1px solid rgba(255,255,255,0.12); padding-top:10px; margin-bottom:14px; white-space:pre-line; }
+    .wa-btn { display:block; width:100%; text-align:center; text-decoration:none; background:linear-gradient(135deg,#16a34a,#22c55e); color:#fff; font-weight:800; font-size:1rem; padding:14px 16px; border-radius:12px; box-shadow:0 6px 16px rgba(22,163,74,0.35); }
+    .note { text-align:center; font-size:0.76rem; color:var(--muted); margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="pill">★ 4.9 Google 評價 · 講定價錢・唔收貼士・English OK</div>
+    <h1>好哥哥搬屋｜30秒搬屋估算及清單</h1>
+    <p>揀齊屋型、電梯同大件傢俬，一鍵整理好資料 WhatsApp 攞實價！</p>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h2>1. 搬遷類型與路線</h2>
+      <div class="field">
+        <label for="unit">單位類型 / 規模</label>
+        <select id="unit">
+          <option value="2200|細單位／開放式／1房">細單位／開放式／1房</option>
+          <option value="3600|2房住宅單位">2房住宅單位</option>
+          <option value="5200|3房或以上大單位">3房或以上大單位</option>
+          <option value="4500|辦公室／寫字樓搬遷">辦公室／寫字樓搬遷</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="route">搬遷路線</label>
+        <select id="route">
+          <option value="0|同區搬遷">同區搬遷</option>
+          <option value="350|九龍 ↔ 新界">九龍 ↔ 新界</option>
+          <option value="550|港島 ↔ 九龍／新界（過海）">港島 ↔ 九龍／新界（過海）</option>
+          <option value="800|村屋／獨立屋／離島接駁">村屋／獨立屋／離島接駁</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lift">舊址／新址電梯情況</label>
+        <select id="lift">
+          <option value="0|兩邊都有升降機直達">兩邊都有升降機直達</option>
+          <option value="600|其中一邊有少量樓梯／推路">其中一邊有少量樓梯／推路</option>
+          <option value="1400|唐樓無升降機（需行 2–5 層）">唐樓無升降機（需行 2–5 層）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 雜物箱數及大件傢俬</h2>
+      <div class="row">
+        <div><strong>預計紙箱 / 紅白藍袋數量</strong><div style="font-size:0.78rem;color:var(--muted);">包基本紙箱及傢俬包膠</div></div>
+        <div class="stepper">
+          <button type="button" data-k="boxes" data-d="-5">−</button>
+          <span id="c-boxes">15</span>
+          <button type="button" data-k="boxes" data-d="5">+</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><strong>大型傢俬／電器件數</strong><div style="font-size:0.78rem;color:var(--muted);">床架、衣櫃、梳化、雪櫃、洗衣機</div></div>
+        <div class="stepper">
+          <button type="button" data-k="furn" data-d="-1">−</button>
+          <span id="c-furn">5</span>
+          <button type="button" data-k="furn" data-d="1">+</button>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="asm" checked /> 需要拆裝床架／大衣櫃（包裝返好）</label>
+      <label class="chk"><input type="checkbox" id="dump" /> 需要順便清走棄置舊傢俬（+$600 起）</label>
+    </div>
+
+    <div class="summary">
+      <div style="font-size:0.84rem;color:#a1a1aa;">估算參考價錢範圍（HKD）</div>
+      <div class="price-band" id="band">$2,800 – $3,600</div>
+      <div class="tag-row">
+        <span class="tag">✅ 包傢俬包膠</span>
+        <span class="tag">✅ 講定一口價</span>
+        <span class="tag">✅ 絕不收貼士</span>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+      <a class="wa-btn" id="wa-btn" href="#" target="_blank" rel="noopener">💬 一鍵 WhatsApp 好哥哥搬屋攞實價</a>
+    </div>
+
+    <div class="note">* 此為按 brothersmoving.hk 服務範圍製作嘅互動估價示範 Demo（實際一口價以好哥哥搬屋確認為準）。</div>
+  </div>
+
+  <script>
+    const state = { boxes: 15, furn: 5 };
+    function render() {
+      document.getElementById('c-boxes').textContent = state.boxes;
+      document.getElementById('c-furn').textContent = state.furn;
+      const [uCost, uName] = document.getElementById('unit').value.split('|');
+      const [rCost, rName] = document.getElementById('route').value.split('|');
+      const [lCost, lName] = document.getElementById('lift').value.split('|');
+      const asm = document.getElementById('asm').checked;
+      const dump = document.getElementById('dump').checked;
+
+      const base = Number(uCost) + Number(rCost) + Number(lCost) + Math.max(0, state.boxes - 10) * 35 + Math.max(0, state.furn - 3) * 180 + (asm ? 350 : 0) + (dump ? 650 : 0);
+      const low = Math.round(base * 0.9 / 100) * 100;
+      const high = Math.round(base * 1.15 / 100) * 100;
+      document.getElementById('band').textContent = `HK$${low.toLocaleString()} – $${high.toLocaleString()}`;
+
+      const summary = [
+        `• 規模：${uName}`,
+        `• 路線：${rName}`,
+        `• 電梯／樓梯：${lName}`,
+        `• 物品：約 ${state.boxes} 箱雜物 ＋ ${state.furn} 件大型傢俬/電器`,
+        `• 拆裝傢俬：${asm ? '需要' : '唔需要'}｜棄置舊傢俬：${dump ? '需要' : '唔需要'}`
+      ].join('\n');
+      document.getElementById('breakdown').textContent = summary;
+
+      const waMsg = `你好好哥哥搬屋，我用自助清單整理好搬屋資料，想問實價：\n${summary}\n（系統參考範圍：HK$${low.toLocaleString()}–$${high.toLocaleString()}）\n請問幾時可以報實價同有咩日子有期？`;
+      document.getElementById('wa-btn').href = 'https://wa.me/85295019297?text=' + encodeURIComponent(waMsg);
+    }
+    document.querySelectorAll('.stepper button').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.k, d = Number(b.dataset.d);
+      state[k] = Math.max(0, Math.min(k === 'boxes' ? 120 : 30, state[k] + d));
+      render();
+    }));
+    ['unit','route','lift','asm','dump'].forEach(id => document.getElementById(id).addEventListener('change', render));
+    render();
+  </script>
+</body>
+</html>

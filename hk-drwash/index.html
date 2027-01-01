@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>洗博士冷氣 Dr. Wash HK｜30秒清洗・安裝・維修預約計價器（互動示範 Demo）</title>
+  <style>
+    :root { --bg:#f0fdfa; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --brand:#0d9488; --wa:#16a34a; --border:#ccfbf1; --r:16px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans TC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; padding-bottom:48px; }
+    .header { background:linear-gradient(135deg,#0f766e,#06b6d4); color:#fff; padding:22px 18px 28px; text-align:center; }
+    .pill { display:inline-block; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.35); border-radius:999px; padding:4px 12px; font-size:0.78rem; font-weight:700; margin-bottom:10px; }
+    .header h1 { margin:0 0 6px; font-size:1.42rem; }
+    .header p { margin:0; font-size:0.88rem; opacity:0.94; }
+    .wrap { max-width:560px; margin:-16px auto 0; padding:0 14px; }
+    .card { background:var(--card); border:1px solid #d1fae5; border-radius:var(--r); padding:18px; margin-bottom:14px; box-shadow:0 6px 20px rgba(15,23,42,0.05); }
+    .card h2 { margin:0 0 12px; font-size:1.02rem; }
+    .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+    .tab { border:1px solid #cbd5e1; background:#f8fafc; border-radius:10px; padding:10px 6px; font-weight:700; font-size:0.86rem; cursor:pointer; color:#334155; }
+    .tab.active { background:#0f766e; color:#fff; border-color:#0f766e; }
+    .row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9; gap:10px; }
+    .row:last-child { border-bottom:none; padding-bottom:0; }
+    .stepper { display:flex; align-items:center; gap:10px; }
+    .stepper button { width:34px; height:34px; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; font-size:1.1rem; font-weight:700; cursor:pointer; }
+    .stepper span { min-width:22px; text-align:center; font-weight:800; }
+    select { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.92rem; background:#fff; color:var(--ink); margin-top:5px; margin-bottom:10px; }
+    .chk { display:flex; align-items:center; gap:9px; margin-top:8px; font-size:0.88rem; cursor:pointer; background:#f8fafc; padding:10px 12px; border-radius:10px; border:1px solid #e2e8f0; }
+    .chk input { width:18px; height:18px; accent-color:var(--brand); }
+    .summary { background:linear-gradient(135deg,#0f172a,#115e59); color:#fff; border-radius:var(--r); padding:20px 18px; margin-bottom:14px; }
+    .price-band { font-size:1.8rem; font-weight:900; color:#5eead4; margin:4px 0 8px; }
+    .breakdown { font-size:0.82rem; color:#ccfbf1; border-top:1px solid rgba(255,255,255,0.14); padding-top:10px; margin-bottom:14px; white-space:pre-line; }
+    .wa-btn { display:block; width:100%; text-align:center; text-decoration:none; background:linear-gradient(135deg,#16a34a,#22c55e); color:#fff; font-weight:800; font-size:1rem; padding:14px 16px; border-radius:12px; box-shadow:0 6px 16px rgba(22,163,74,0.35); }
+    .note { text-align:center; font-size:0.76rem; color:var(--muted); margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="pill">💦 洗博士冷氣專家 drwashhk.com · 10多年經驗・持商業登記</div>
+    <h1>洗冷氣／安裝／維修 30秒自助預約</h1>
+    <p>揀好冷氣機型同服務，一鍵帶齊明細 WhatsApp 師傅確認期！</p>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h2>1. 選擇所需冷氣服務</h2>
+      <div class="tabs">
+        <button type="button" class="tab active" data-mode="wash">💦 深層清洗</button>
+        <button type="button" class="tab" data-mode="install">🔧 購買/安裝</button>
+        <button type="button" class="tab" data-mode="repair">🛠️ 維修檢查</button>
+      </div>
+
+      <div class="row">
+        <div><strong>分體式冷氣機</strong><div style="font-size:0.78rem;color:var(--muted);">拆洗散熱片・風機輪・coil・水盤</div></div>
+        <div class="stepper">
+          <button type="button" data-k="split" data-d="-1">−</button>
+          <span id="c-split">2</span>
+          <button type="button" data-k="split" data-d="1">+</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><strong>窗口式冷氣機</strong><div style="font-size:0.78rem;color:var(--muted);">全機拆洗＋高壓清洗去水</div></div>
+        <div class="stepper">
+          <button type="button" data-k="win" data-d="-1">−</button>
+          <span id="c-win">0</span>
+          <button type="button" data-k="win" data-d="1">+</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><strong>天花式／商業機</strong><div style="font-size:0.78rem;color:var(--muted);">商舖・寫字樓・四面出風</div></div>
+        <div class="stepper">
+          <button type="button" data-k="ceil" data-d="-1">−</button>
+          <span id="c-ceil">0</span>
+          <button type="button" data-k="ceil" data-d="1">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 地區及機況備註</h2>
+      <label style="font-size:0.83rem;font-weight:700;color:#334155;">所在地區</label>
+      <select id="dist">
+        <option value="九龍區">九龍區</option>
+        <option value="香港島">香港島</option>
+        <option value="新界區">新界區</option>
+        <option value="村屋／偏遠地區">村屋／偏遠地區</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="drip" /> 冷氣有滴水／唔夠凍／怪聲需要師傅順便檢查</label>
+    </div>
+
+    <div class="summary">
+      <div style="font-size:0.84rem;color:#99f6e4;" id="sum-title">估算深層清洗費用（HKD · 多機可享優惠）</div>
+      <div class="price-band" id="band">HK$1,080 – $1,280</div>
+      <div class="breakdown" id="breakdown"></div>
+      <a class="wa-btn" id="wa-btn" href="#" target="_blank" rel="noopener">💬 一鍵 WhatsApp 洗博士（5117 3341）</a>
+    </div>
+
+    <div class="note">* 此為按 drwashhk.com 三大服務製作嘅互動預約計價示範 Demo（實際報價以洗博士師傅確認為準）。</div>
+  </div>
+
+  <script>
+    let mode = 'wash';
+    const state = { split: 2, win: 0, ceil: 0 };
+    const modeLabels = { wash: '深層清洗冷氣', install: '購買／安裝冷氣（註冊電工）', repair: '上門檢查維修' };
+
+    function render() {
+      ['split','win','ceil'].forEach(k => document.getElementById('c-' + k).textContent = state[k]);
+      const total = state.split + state.win + state.ceil;
+      const dist = document.getElementById('dist').value;
+      const drip = document.getElementById('drip').checked;
+
+      const items = [];
+      if (state.split) items.push(`分體機 × ${state.split} 部`);
+      if (state.win) items.push(`窗口機 × ${state.win} 部`);
+      if (state.ceil) items.push(`天花／商業機 × ${state.ceil} 部`);
+
+      let bandText = '請選擇最少 1 部機';
+      if (total > 0) {
+        if (mode === 'wash') {
+          const disc = total >= 2 ? 0.88 : 1;
+          const est = Math.round((state.split * 620 + state.win * 550 + state.ceil * 1100) * disc / 10) * 10;
+          bandText = `約 HK$${Math.round(est * 0.9 / 10) * 10} – $${Math.round(est * 1.1 / 10) * 10}`;
+          document.getElementById('sum-title').textContent = total >= 2 ? '估算深層清洗費用（已預留多機優惠）' : '估算深層清洗費用（2部或以上更抵）';
+        } else if (mode === 'install') {
+          const est = state.split * 1800 + state.win * 750 + state.ceil * 3200;
+          bandText = `安裝參考 HK$${Math.round(est * 0.9 / 100) * 100} 起`;
+          document.getElementById('sum-title').textContent = '安裝工程參考（視乎喉管長度及支架）';
+        } else {
+          bandText = '上門診斷透明報價（$350 起）';
+          document.getElementById('sum-title').textContent = '維修保養（即場檢查後先報實價）';
+        }
+      }
+      document.getElementById('band').textContent = bandText;
+
+      const detail = `• 服務：${modeLabels[mode]}\n• 機型：${items.length ? items.join('、') : '未選擇'}\n• 地區：${dist}` + (drip ? '\n• 備註：有滴水／唔凍／怪聲需要檢查' : '');
+      document.getElementById('breakdown').textContent = detail;
+
+      const waMsg = `你好洗博士，我想預約${modeLabels[mode]}：\n${detail}\n請問邊日有師傅上門同實價幾多？`;
+      document.getElementById('wa-btn').href = 'https://wa.me/85251173341?text=' + encodeURIComponent(waMsg);
+    }
+
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      mode = t.dataset.mode;
+      render();
+    }));
+    document.querySelectorAll('.stepper button').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.k, d = Number(b.dataset.d);
+      state[k] = Math.max(0, Math.min(20, state[k] + d));
+      render();
+    }));
+    ['dist','drip'].forEach(id => document.getElementById(id).addEventListener('change', render));
+    render();
+  </script>
+</body>
+</html>
