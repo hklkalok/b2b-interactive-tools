@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lingomio — EN/DE/ES FSRS Speaking-Time &amp; Fluency Estimator</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f1626;
+      --border: #23304d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #34d399;
+      --radius: 15px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top right, #064e3b 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 30px 20px 64px; }
+    .top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+    .dot {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #04131c; display: grid; place-items: center; font-weight: 900;
+    }
+    .lang-bar { display: flex; gap: 6px; }
+    .lang-btn {
+      background: #0a101d; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #04131c; border-color: var(--accent); }
+    h1 { font-size: clamp(1.6rem, 3.2vw, 2.25rem); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); max-width: 740px; margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 20px; }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.04rem; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    select, input[type="range"] { width: 100%; margin-bottom: 14px; }
+    select { background: #0a101d; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; }
+    input[type="range"] { accent-color: var(--accent2); cursor: pointer; }
+    .sh { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .sh strong { color: #6ee7b7; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .m { background: #0a101d; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .m .k { font-size: 0.74rem; color: var(--muted); }
+    .m .v { font-size: 1.2rem; font-weight: 800; margin-top: 2px; color: #f8fafc; }
+    .m .v.good { color: var(--accent2); }
+    .callout {
+      padding: 13px 15px; border-radius: 10px; background: #0a101d;
+      border-left: 3px solid var(--accent2); font-size: 0.87rem; margin-bottom: 14px; color: #cbd5e1;
+    }
+    pre {
+      background: #060a12; border: 1px solid var(--border); color: #e2e8f0;
+      padding: 13px; border-radius: 10px; font-size: 0.79rem; overflow-x: auto; margin: 0 0 12px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04131c;
+      border: 0; border-radius: 10px; padding: 10px 15px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
+    }
+    .btn.secondary { background: rgba(255,255,255,0.08); color: #f1f5f9; border: 1px solid var(--border); }
+    .status { font-size: 0.82rem; color: var(--accent2); font-weight: 600; }
+  </style>
+<!-- SEO_INJECT_START -->
+  <meta name="description" content="Trilingual English, German, and Spanish spaced-repetition estimator projecting 30-day and 90-day active spoken phrases from daily speaking cadence." />
+  <link rel="canonical" href="https://hklkalok.github.io/b2b-interactive-tools/lingomio/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="EN/DE/ES FSRS Speaking-Time & Fluency Retention Estimator" />
+  <meta property="og:description" content="Trilingual English, German, and Spanish spaced-repetition estimator projecting 30-day and 90-day active spoken phrases from daily speaking cadence." />
+  <meta property="og:url" content="https://hklkalok.github.io/b2b-interactive-tools/lingomio/" />
+  <meta property="og:image" content="https://hklkalok.github.io/b2b-interactive-tools/og-cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EN/DE/ES FSRS Speaking-Time & Fluency Retention Estimator" />
+  <meta name="twitter:description" content="Trilingual English, German, and Spanish spaced-repetition estimator projecting 30-day and 90-day active spoken phrases from daily speaking cadence." />
+  <meta name="twitter:image" content="https://hklkalok.github.io/b2b-interactive-tools/og-cover.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "EN/DE/ES FSRS Speaking-Time & Fluency Retention Estimator", "description": "Trilingual English, German, and Spanish spaced-repetition estimator projecting 30-day and 90-day active spoken phrases from daily speaking cadence.", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "url": "https://hklkalok.github.io/b2b-interactive-tools/lingomio/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <!-- SEO_INJECT_END -->
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="dot">L</div><span>lingomio · FSRS Speaking-Time Estimator</span></div>
+      <div class="lang-bar" role="group" aria-label="Language switcher">
+        <button class="lang-btn active" data-lang="en" type="button">EN</button>
+        <button class="lang-btn" data-lang="de" type="button">DE</button>
+        <button class="lang-btn" data-lang="es" type="button">ES</button>
+      </div>
+    </div>
+
+    <h1 id="tH1">See how many real spoken phrases FSRS builds in 30 &amp; 90 days.</h1>
+    <p class="sub" id="tSub">Active aloud recall paired with FSRS spaced repetition beats passive tap-to-match streaks. Pick your language, daily speaking minutes, and goal.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2 id="tStep1">1. Speaking Goal &amp; Cadence</h2>
+        <label for="targetLang" id="tLangLbl">Target Language</label>
+        <select id="targetLang" aria-label="Target language">
+          <option value="1.0" selected>Spanish / French / Italian (FSI Cat I)</option>
+          <option value="0.88">German / Dutch (FSI Cat II)</option>
+          <option value="0.72">Japanese / Polish / Korean (FSI Cat III-IV)</option>
+        </select>
+
+        <label for="goal" id="tGoalLbl">Primary Speaking Scenario</label>
+        <select id="goal" aria-label="Primary speaking scenario">
+          <option value="travel" selected>Travel, Cafes &amp; Everyday Small Talk</option>
+          <option value="work">Remote Work &amp; Client Standups</option>
+          <option value="relocate">Living Abroad &amp; Bureaucracy</option>
+        </select>
+
+        <div class="sh"><label for="mins" id="tMinsLbl">Aloud Practice / Day</label><strong id="minsVal">15 min</strong></div>
+        <input id="mins" type="range" min="5" max="45" step="5" value="15" aria-label="Daily aloud practice minutes" />
+
+        <div class="sh"><label for="daysWk" id="tDaysLbl">Days per Week</label><strong id="daysVal">5 days</strong></div>
+        <input id="daysWk" type="range" min="3" max="7" step="1" value="5" aria-label="Practice days per week" />
+      </div>
+
+      <div class="card">
+        <h2 id="tStep2">2. FSRS Active-Recall Projection</h2>
+        <div class="metrics">
+          <div class="m"><div class="k" id="k30">30-Day Active Phrases</div><div class="v good" id="p30">185</div></div>
+          <div class="m"><div class="k" id="k90">90-Day Active Phrases</div><div class="v good" id="p90">510</div></div>
+          <div class="m"><div class="k" id="kRet">FSRS Retention</div><div class="v" id="ret">91%</div></div>
+        </div>
+        <div class="callout" id="advice"></div>
+
+        <h2 id="tStep3">3. Personal Speaking Plan</h2>
+        <pre id="planOut"></pre>
+        <div class="btn-row">
+          <button class="btn" id="copyPlan" type="button">Copy Speaking Plan</button>
+          <button class="btn secondary" id="copySchema" type="button">Copy Bonus JSON-LD Schema</button>
+          <span class="status" id="copyStatus" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      en: {
+        h1: "See how many real spoken phrases FSRS builds in 30 & 90 days.",
+        sub: "Active aloud recall paired with FSRS spaced repetition beats passive tap-to-match streaks. Pick your language, daily speaking minutes, and goal.",
+        s1: "1. Speaking Goal & Cadence", s2: "2. FSRS Active-Recall Projection", s3: "3. Personal Speaking Plan",
+        langLbl: "Target Language", goalLbl: "Primary Speaking Scenario", minsLbl: "Aloud Practice / Day", daysLbl: "Days per Week",
+        k30: "30-Day Active Phrases", k90: "90-Day Active Phrases", kRet: "FSRS Retention",
+        copyPlan: "Copy Speaking Plan", copySchema: "Copy Bonus JSON-LD Schema",
+        minUnit: "min", dayUnit: "days",
+        note: (m, p30, p90, hrs) => "Speaking aloud for <strong>" + m + " min/day</strong> (" + hrs + " hrs over 90 days) locks in ~<strong>" + p30 + "</strong> instant-recall phrases in 30 days and <strong>" + p90 + "</strong> phrases in 90 days—roughly 2.4x higher spoken retention than passive multiple-choice apps."
+      },
+      de: {
+        h1: "Wie viele gesprochene Sätze du mit FSRS in 30 & 90 Tagen meisterst.",
+        sub: "Aktives lautes Sprechen mit FSRS-Spaced-Repetition schlägt passives Tippen. Wähle Sprache, tägliche Sprechzeit und Ziel.",
+        s1: "1. Lernziel & Rhythmus", s2: "2. FSRS-Prognose (Aktives Sprechen)", s3: "3. Persönlicher Sprechplan",
+        langLbl: "Zielsprache", goalLbl: "Haupt-Sprechsituation", minsLbl: "Lautes Üben / Tag", daysLbl: "Tage pro Woche",
+        k30: "30 Tage (Aktive Sätze)", k90: "90 Tage (Aktive Sätze)", kRet: "FSRS-Behaltensquote",
+        copyPlan: "Sprechplan kopieren", copySchema: "Bonus JSON-LD kopieren",
+        minUnit: "Min.", dayUnit: "Tage",
+        note: (m, p30, p90, hrs) => "Mit <strong>" + m + " Min./Tag</strong> lautem Sprechen (" + hrs + " Std. in 90 Tagen) verankerst du ca. <strong>" + p30 + "</strong> abrufbereite Sätze in 30 Tagen und <strong>" + p90 + "</strong> Sätze in 90 Tagen – rund 2,4x effektiver als passives Klicken."
+      },
+      es: {
+        h1: "Calcula cuántas frases habladas dominas con FSRS en 30 y 90 días.",
+        sub: "Practicar en voz alta con repetición espaciada FSRS supera a las rachas pasivas. Elige idioma, minutos diarios y objetivo.",
+        s1: "1. Objetivo y Ritmo", s2: "2. Proyección FSRS (Habla Activa)", s3: "3. Plan Diario de Habla",
+        langLbl: "Idioma objetivo", goalLbl: "Escenario principal", minsLbl: "Práctica en voz alta / día", daysLbl: "Días por semana",
+        k30: "Frases en 30 días", k90: "Frases en 90 días", kRet: "Retención FSRS",
+        copyPlan: "Copiar plan de habla", copySchema: "Copiar JSON-LD bonus",
+        minUnit: "min", dayUnit: "días",
+        note: (m, p30, p90, hrs) => "Hablando en voz alta <strong>" + m + " min/día</strong> (" + hrs + " h en 90 días) consolidas ~<strong>" + p30 + "</strong> frases activas en 30 días y <strong>" + p90 + "</strong> en 90 días, 2.4x más retención oral que apps pasivas."
+      }
+    };
+    let curLang = "en";
+    const $ = (id) => document.getElementById(id);
+
+    function applyLang() {
+      const t = i18n[curLang];
+      $("tH1").textContent = t.h1;
+      $("tSub").textContent = t.sub;
+      $("tStep1").textContent = t.s1;
+      $("tStep2").textContent = t.s2;
+      $("tStep3").textContent = t.s3;
+      $("tLangLbl").textContent = t.langLbl;
+      $("tGoalLbl").textContent = t.goalLbl;
+      $("tMinsLbl").textContent = t.minsLbl;
+      $("tDaysLbl").textContent = t.daysLbl;
+      $("k30").textContent = t.k30;
+      $("k90").textContent = t.k90;
+      $("kRet").textContent = t.kRet;
+      $("copyPlan").textContent = t.copyPlan;
+      $("copySchema").textContent = t.copySchema;
+      recalc();
+    }
+
+    function recalc() {
+      const t = i18n[curLang];
+      const mult = Number($("targetLang").value);
+      const mins = Number($("mins").value);
+      const days = Number($("daysWk").value);
+      const goal = $("goal").value;
+
+      const weeklyMins = mins * days;
+      const hrs90 = ((weeklyMins * 13) / 60).toFixed(1);
+      const p30 = Math.round(weeklyMins * 1.95 * mult);
+      const p90 = Math.round(p30 * 2.75);
+      const retention = Math.min(96, Math.round(86 + days * 1.1));
+
+      $("minsVal").textContent = mins + " " + t.minUnit;
+      $("daysVal").textContent = days + " " + t.dayUnit;
+      $("p30").textContent = p30.toLocaleString();
+      $("p90").textContent = p90.toLocaleString();
+      $("ret").textContent = retention + "%";
+      $("advice").innerHTML = t.note(mins, p30.toLocaleString(), p90.toLocaleString(), hrs90);
+
+      $("planOut").textContent =
+        "# lingomio FSRS Speaking Plan (" + curLang.toUpperCase() + ")\n" +
+        "- Scenario: " + goal + "\n" +
+        "- Cadence: " + mins + " min/day × " + days + " days/week (" + hrs90 + " speaking hrs / 90d)\n" +
+        "- 30-Day Active Recall Target: ~" + p30 + " spoken phrases\n" +
+        "- 90-Day Active Recall Target: ~" + p90 + " spoken phrases (" + retention + "% FSRS retention)\n" +
+        "- Daily Split: 40% new aloud phrases + 60% FSRS due recall cards";
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        curLang = btn.dataset.lang;
+        applyLang();
+      });
+    });
+
+    ["targetLang", "goal", "mins", "daysWk"].forEach((id) => {
+      $(id).addEventListener("input", recalc);
+      $(id).addEventListener("change", recalc);
+    });
+
+    const bonusSchema =
+      '<script type="application/ld+json">\n' +
+      '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"lingomio","url":"https://lingomio.de/","applicationCategory":"EducationalApplication","inLanguage":["en","de","es"],"description":"Speaking-first language learning web app powered by speech scoring and FSRS spaced repetition."}\n' +
+      '<\/script>';
+
+    $("copyPlan").addEventListener("click", () => {
+      navigator.clipboard.writeText($("planOut").textContent);
+      $("copyStatus").textContent = "Copied!";
+      setTimeout(() => { $("copyStatus").textContent = ""; }, 2200);
+    });
+    $("copySchema").addEventListener("click", () => {
+      navigator.clipboard.writeText(bonusSchema);
+      $("copyStatus").textContent = "JSON-LD copied!";
+      setTimeout(() => { $("copyStatus").textContent = ""; }, 2200);
+    });
+    applyLang();
+  </script>
+<!-- CTA_BAR_START -->
+<div style="max-width:1040px;margin:0 auto 44px;padding:0 20px;">
+  <div style="background:#0f172a;border:1px solid #26344f;border-radius:14px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif;color:#f8fafc;">
+    <div style="font-size:0.88rem;line-height:1.45;">
+      <strong style="color:#f8fafc;">Built with zero dependencies (&lt;35 KB)</strong><br/>
+      <span style="color:#94a3b8;">Want a custom white-label calculator embedded in your Webflow / Next.js site in 72h?</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a href="https://contra.com/s/ZOrPYUqm-interactive-b2-b-roi-calculator-and-lead-magnet-web-tool" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#38bdf8,#818cf8);color:#06101e;text-decoration:none;font-weight:800;font-size:0.83rem;padding:9px 14px;border-radius:9px;">Custom Build ($195) →</a>
+      <a href="https://kalokdesignstudio.gumroad.com/l/b2b-roi-calculators-kit" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.08);border:1px solid #334155;color:#e2e8f0;text-decoration:none;font-weight:600;font-size:0.83rem;padding:9px 14px;border-radius:9px;">12-in-1 Kit ($39)</a>
+      <a href="https://hklkalok.github.io/b2b-interactive-tools/" style="background:rgba(255,255,255,0.04);border:1px solid #334155;color:#cbd5e1;text-decoration:none;font-weight:600;font-size:0.83rem;padding:9px 14px;border-radius:9px;">All 19 Tools</a>
+    </div>
+  </div>
+</div>
+<!-- CTA_BAR_END -->
+</body>
+</html>

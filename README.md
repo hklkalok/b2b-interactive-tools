@@ -27,6 +27,9 @@ A collection of **14 ultra-fast, single-file interactive web tools** (`<35 KB` e
 | 12 | **Library AI Reference Deflection Estimator** | EdTech / Library SaaS | [Launch Tool →](https://hklkalok.github.io/b2b-interactive-tools/springshare/) |
 | 13 | **Calm Essay Word-Goal & Lifetime ROI Planner** | Productivity / Accessibility | [Launch Tool →](https://hklkalok.github.io/b2b-interactive-tools/writermode/) |
 | 14 | **Autonomous AI Team Blueprint & Guardrails** | AI Ops / Agent Runners | [Launch Tool →](https://hklkalok.github.io/b2b-interactive-tools/tico/) |
+| 15 | **EN/DE/ES FSRS Speaking-Time Estimator** | EU EdTech (Trilingual) | [Launch Tool →](https://hklkalok.github.io/b2b-interactive-tools/lingomio/) |
+| 16 | **Mac Notch App Bundle Savings Calculator** | US macOS Utilities | [Launch Tool →](https://hklkalok.github.io/b2b-interactive-tools/tinfish/) |
+| 17 | **Agency White-Label Calculator Margin Estimator** | US / UK / EU / AU Agencies | [Launch Tool →](https://hklkalok.github.io/b2b-interactive-tools/agency-roi/) |
 
 ---
 
