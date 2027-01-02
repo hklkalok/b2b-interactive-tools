@@ -42,4 +42,4 @@ A collection of **14 ultra-fast, single-file interactive web tools** (`<35 KB` e
 ## Commercial License Kit & Custom Builds
 
 - **Custom Brand-Matched Interactive Tool ($195 flat · 72-hour delivery):** [Book via Contra (0% fee)](https://contra.com/s/ZOrPYUqm-interactive-b2-b-roi-calculator-and-lead-magnet-web-tool)
-- **White-Label Commercial Source Kit ($39):** Full source + Webflow/Next.js embed guide + commercial agency license — contact `hklkalokhksl@gmail.com` or grab the Gumroad release.
+- **White-Label Commercial Source Kit ($39):** [Get all 12+ source files, Webflow/Next.js embed guide & commercial agency license on Gumroad →](https://kalokdesignstudio.gumroad.com/l/b2b-roi-calculators-kit)
