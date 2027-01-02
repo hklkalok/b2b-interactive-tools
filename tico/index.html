@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tico — Autonomous AI Team Blueprint &amp; Approval-Gate Builder</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f1626;
+      --border: #23304d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --radius: 15px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 32px 20px 68px; }
+    .top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .dot {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: grid; place-items: center; color: #050a14; font-weight: 900;
+    }
+    .pill {
+      font-size: 0.76rem; padding: 4px 11px; border-radius: 999px;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.4); color: #bae6fd; font-weight: 600;
+    }
+    h1 { font-size: clamp(1.65rem, 3.2vw, 2.25rem); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); max-width: 760px; margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 20px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    select, input[type="range"] { width: 100%; margin-bottom: 14px; }
+    select { background: #0a101d; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    .sh { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .sh strong { color: #7dd3fc; }
+    .toggles { display: grid; gap: 9px; margin-bottom: 16px; }
+    .tog {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #0a101d; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; cursor: pointer;
+    }
+    .tog input { accent-color: var(--accent); transform: scale(1.1); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .m { background: #0a101d; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .m .k { font-size: 0.74rem; color: var(--muted); }
+    .m .v { font-size: 1.18rem; font-weight: 800; margin-top: 2px; }
+    .m .v.good { color: var(--good); }
+    .list { margin: 0 0 14px; padding-left: 18px; color: #cbd5e1; font-size: 0.86rem; }
+    .list li { margin-bottom: 6px; }
+    pre {
+      background: #060a12; border: 1px solid var(--border); color: #e2e8f0;
+      padding: 14px; border-radius: 12px; font-size: 0.79rem; overflow-x: auto; margin: 0 0 12px;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #050a14;
+      border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 800; font-size: 0.88rem; cursor: pointer;
+    }
+    .status { font-size: 0.82rem; color: var(--good); font-weight: 600; margin-left: 10px; }
+  </style>
+<!-- SEO_INJECT_START -->
+  <meta name="description" content="Configure Sales, Marketing, and Finance AI agents with human-in-the-loop approval gates, estimate cloud compute cost, and export starter YAML." />
+  <link rel="canonical" href="https://hklkalok.github.io/b2b-interactive-tools/tico/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Autonomous AI Company Blueprint & Approval-Gate Builder" />
+  <meta property="og:description" content="Configure Sales, Marketing, and Finance AI agents with human-in-the-loop approval gates, estimate cloud compute cost, and export starter YAML." />
+  <meta property="og:url" content="https://hklkalok.github.io/b2b-interactive-tools/tico/" />
+  <meta property="og:image" content="https://hklkalok.github.io/b2b-interactive-tools/og-cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Autonomous AI Company Blueprint & Approval-Gate Builder" />
+  <meta name="twitter:description" content="Configure Sales, Marketing, and Finance AI agents with human-in-the-loop approval gates, estimate cloud compute cost, and export starter YAML." />
+  <meta name="twitter:image" content="https://hklkalok.github.io/b2b-interactive-tools/og-cover.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Autonomous AI Company Blueprint & Approval-Gate Builder", "description": "Configure Sales, Marketing, and Finance AI agents with human-in-the-loop approval gates, estimate cloud compute cost, and export starter YAML.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "url": "https://hklkalok.github.io/b2b-interactive-tools/tico/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <!-- SEO_INJECT_END -->
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="dot">T</div><span>Tico · Autonomous Agent Team Blueprint &amp; Guardrails</span></div>
+      <span class="pill">Apache 2.0 Self-Hosted · Cloud $0.0225 / active hr</span>
+    </div>
+    <h1>Preview what your autonomous Sales, Marketing &amp; Finance agents actually do.</h1>
+    <p class="sub">Configure your company archetype, human-in-the-loop approval gates, and daily run cadence to estimate Tico Cloud compute spend and export a starter <code>tico-team.yaml</code> spec.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Business Profile &amp; Active Agents</h2>
+        <label for="biz">Business Archetype</label>
+        <select id="biz" aria-label="Business archetype">
+          <option value="saas" selected>B2B SaaS Startup</option>
+          <option value="agency">Digital / DevRel Agency</option>
+          <option value="ecom">DTC E-Commerce Brand</option>
+        </select>
+
+        <label>Enable Autonomous Departments</label>
+        <div class="toggles">
+          <label class="tog"><span><strong>Sales Agent</strong> — Lead research, CRM sync &amp; follow-up drafts</span><input type="checkbox" id="agSales" checked /></label>
+          <label class="tog"><span><strong>Marketing Agent</strong> — SEO briefs, changelog posts &amp; social queue</span><input type="checkbox" id="agMkt" checked /></label>
+          <label class="tog"><span><strong>Finance Agent</strong> — Invoice tracking, burn digest &amp; renewal alerts</span><input type="checkbox" id="agFin" checked /></label>
+        </div>
+
+        <label for="gate">Human Approval Gate Policy</label>
+        <select id="gate" aria-label="Human approval gate policy">
+          <option value="strict" selected>Strict — Auto-draft only; human approves all sends &amp; spend</option>
+          <option value="balanced">Balanced — Auto-send routine updates; gate spend &gt; $50</option>
+          <option value="autonomous">Autonomous — Auto-execute within daily budget cap</option>
+        </select>
+
+        <div class="sh"><label for="hoursDay">Active Agent Hours / Day (per enabled agent)</label><strong id="hoursVal">1.5 hrs</strong></div>
+        <input id="hoursDay" type="range" min="0.5" max="8" step="0.5" value="1.5" aria-label="Active agent hours per day" />
+
+        <div class="sh"><label for="cap">Monthly Spend Cap Alert (USD)</label><strong id="capVal">$50</strong></div>
+        <input id="cap" type="range" min="10" max="500" step="10" value="50" aria-label="Monthly spend cap" />
+      </div>
+
+      <div class="card">
+        <h2>2. Live Weekly Workflows &amp; Cloud Estimate</h2>
+        <div class="metrics">
+          <div class="m"><div class="k">Active Agents</div><div class="v" id="cntAgents">3</div></div>
+          <div class="m"><div class="k">Tico Cloud / Mo</div><div class="v good" id="cloudMo">$6.64</div></div>
+          <div class="m"><div class="k">Self-Hosted Fee</div><div class="v good">$0 / mo</div></div>
+        </div>
+        <ul class="list" id="workflows"></ul>
+
+        <h2>3. Starter <code>tico-team.yaml</code> Spec</h2>
+        <pre id="yamlOut"></pre>
+        <button class="btn" id="copyYaml" type="button">Copy tico-team.yaml</button>
+        <span class="status" id="copyStatus" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const bizTasks = {
+      saas: {
+        sales: "Enrich inbound signups, score ICP fit, and stage Day-3 follow-up drafts",
+        mkt: "Ship weekly changelog summaries, competitor teardown notes, and SEO briefs",
+        fin: "Track Stripe MRR churn alerts, failed invoices, and SaaS renewal spikes"
+      },
+      agency: {
+        sales: "Audit prospect websites for UX/SEO gaps and prepare tailored outreach briefs",
+        mkt: "Turn shipped client wins into anonymized case-study posts and newsletter issues",
+        fin: "Reconcile milestone invoices, contractor hours, and net margin per retainer"
+      },
+      ecom: {
+        sales: "Recover high-value wholesale/B2B inquiries and draft personalized quotes",
+        mkt: "Generate seasonal bundle copy, UGC hooks, and post-purchase review sequences",
+        fin: "Monitor ad-spend ROAS anomalies, inventory reorder thresholds, and refunds"
+      }
+    };
+
+    function recalc() {
+      const biz = $("biz").value;
+      const gate = $("gate").value;
+      const hrs = Number($("hoursDay").value);
+      const cap = Number($("cap").value);
+      const active = [];
+      if ($("agSales").checked) active.push("sales");
+      if ($("agMkt").checked) active.push("mkt");
+      if ($("agFin").checked) active.push("fin");
+
+      const count = active.length;
+      const monthlyActiveHrs = count * hrs * 30;
+      const monthlyStarts = count * 30;
+      const cloudCost = (monthlyActiveHrs * 0.0225) + (monthlyStarts * 0.04);
+
+      $("hoursVal").textContent = hrs.toFixed(1) + " hrs";
+      $("capVal").textContent = "$" + cap;
+      $("cntAgents").textContent = String(count);
+      $("cloudMo").textContent = "$" + cloudCost.toFixed(2);
+
+      const wf = $("workflows");
+      wf.innerHTML = "";
+      if (count === 0) {
+        wf.innerHTML = "<li>Select at least one department agent to generate workflows.</li>";
+      } else {
+        active.forEach((k) => {
+          const li = document.createElement("li");
+          li.innerHTML = "<strong>" + k.toUpperCase() + ":</strong> " + bizTasks[biz][k] + " (<em>" + gate + " gate</em>)";
+          wf.appendChild(li);
+        });
+      }
+
+      const yaml =
+        "company_archetype: " + biz + "\n" +
+        "deployment: apache-2.0-self-hosted # or tico-cloud ($0.0225/active-hr)\n" +
+        "approval_policy:\n" +
+        "  mode: " + gate + "\n" +
+        "  require_human_confirm_external_email: " + (gate !== "autonomous") + "\n" +
+        "  monthly_spend_cap_usd: " + cap + "\n" +
+        "agents:\n" +
+        (count ? active.map((k) => "  - name: " + k + "_agent\n    daily_active_hours: " + hrs + "\n    mission: \"" + bizTasks[biz][k] + "\"").join("\n") : "  []") + "\n" +
+        "# Est. Tico Cloud compute: $" + cloudCost.toFixed(2) + "/mo (" + monthlyActiveHrs.toFixed(0) + " active hrs)";
+      $("yamlOut").textContent = yaml;
+    }
+
+    ["biz", "gate", "hoursDay", "cap", "agSales", "agMkt", "agFin"].forEach((id) => {
+      $(id).addEventListener("input", recalc);
+      $(id).addEventListener("change", recalc);
+    });
+    $("copyYaml").addEventListener("click", () => {
+      navigator.clipboard.writeText($("yamlOut").textContent);
+      $("copyStatus").textContent = "Copied tico-team.yaml!";
+      setTimeout(() => { $("copyStatus").textContent = ""; }, 2400);
+    });
+    recalc();
+  </script>
+<!-- CTA_BAR_START -->
+<div style="max-width:1040px;margin:0 auto 44px;padding:0 20px;">
+  <div style="background:#0f172a;border:1px solid #26344f;border-radius:14px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif;color:#f8fafc;">
+    <div style="font-size:0.88rem;line-height:1.45;">
+      <strong style="color:#f8fafc;">Built with zero dependencies (&lt;35 KB)</strong><br/>
+      <span style="color:#94a3b8;">Want a custom white-label calculator embedded in your Webflow / Next.js site in 72h?</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a href="https://contra.com/s/ZOrPYUqm-interactive-b2-b-roi-calculator-and-lead-magnet-web-tool" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#38bdf8,#818cf8);color:#06101e;text-decoration:none;font-weight:800;font-size:0.83rem;padding:9px 14px;border-radius:9px;">Custom Build ($195) →</a>
+      <a href="https://hklkalok.github.io/b2b-interactive-tools/" style="background:rgba(255,255,255,0.08);border:1px solid #334155;color:#e2e8f0;text-decoration:none;font-weight:600;font-size:0.83rem;padding:9px 14px;border-radius:9px;">All 14 Free Tools</a>
+    </div>
+  </div>
+</div>
+<!-- CTA_BAR_END -->
+</body>
+</html>

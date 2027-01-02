@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hklkalok.github.io/b2b-interactive-tools/sitemap.xml
