@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tinfish — Mac Notch App Bundle Savings Calculator ($9.99 Once)</title>
+<meta name="description" content="Compare what you spend on separate Mac notch, clipboard, shelf, teleprompter, and meeting AI apps against Tinfish ($9.99 once for up to 3 Macs)." />
+<style>
+  :root {
+    --bg: #0c0c0e;
+    --card: #16171b;
+    --card2: #1f2128;
+    --border: #2c2f3a;
+    --text: #f4f4f6;
+    --muted: #9ca3af;
+    --accent: #38bdf8;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+    padding: 28px 16px 64px; line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .notch-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #000; border: 1px solid #333; padding: 6px 18px;
+    border-radius: 0 0 16px 16px; font-size: 12px; color: var(--accent); font-weight: 600;
+  }
+  h1 { font-size: clamp(26px, 4vw, 38px); margin: 16px 0 8px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); max-width: 680px; margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+  h2 { font-size: 16px; margin: 0 0 14px; }
+  .item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; margin-bottom: 10px; cursor: pointer;
+  }
+  .item:hover { border-color: var(--accent); }
+  .item input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  .item-left { display: flex; align-items: center; gap: 10px; }
+  .item-name { font-size: 14px; font-weight: 600; }
+  .item-sub { font-size: 12px; color: var(--muted); }
+  .price { font-weight: 700; color: #f8fafc; font-size: 13px; white-space: nowrap; }
+  .macs-row { display: flex; gap: 8px; margin: 14px 0 18px; }
+  .mac-btn {
+    flex: 1; background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    padding: 9px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  .mac-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.14); color: var(--accent); }
+  .big-num { font-size: 40px; font-weight: 800; color: var(--green); line-height: 1.1; }
+  .row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .row:last-of-type { border-bottom: none; }
+  .badge-save {
+    background: rgba(52,211,153,0.14); border: 1px solid rgba(52,211,153,0.35);
+    color: #a7f3d0; padding: 12px 14px; border-radius: 12px; font-size: 13px; margin-top: 14px;
+  }
+  .btn {
+    background: var(--accent); color: #082f49; border: none; border-radius: 9px;
+    padding: 8px 14px; font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  pre {
+    background: #08090c; border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px; font-size: 12px; color: #cbd5e1; white-space: pre-wrap; margin: 10px 0 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="notch-pill"> Live Prototype for tinfish.app · 7 Days Free, Then $9.99 Once (Up to 3 Macs)</div>
+  <h1>Every Notch App in One — Bundle Savings Calculator</h1>
+  <p class="sub">Tick the Mac utilities &amp; meeting tools you currently buy separately to compare 1-year &amp; 3-year costs against a single <strong>$9.99 Tinfish</strong> license (Marlin AI included).</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Select Tools Tinfish Replaces</h2>
+      <div id="toolList"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. How Many Macs Do You Own?</h2>
+      <div class="macs-row">
+        <button class="mac-btn active" onclick="setMacs(1, this)">1 Mac</button>
+        <button class="mac-btn" onclick="setMacs(2, this)">2 Macs</button>
+        <button class="mac-btn" onclick="setMacs(3, this)">3 Macs</button>
+      </div>
+
+      <div style="font-size:12px;color:var(--muted);">3-Year Savings with Tinfish</div>
+      <div class="big-num" id="save3y">$289.98</div>
+
+      <div style="margin-top:16px;">
+        <div class="row"><span>Separate Apps (Year 1)</span><strong id="yr1">$109.99</strong></div>
+        <div class="row"><span>Separate Apps (3 Years)</span><strong id="yr3">$299.97</strong></div>
+        <div class="row"><span>Tinfish License (Up to 3 Macs)</span><strong style="color:var(--green)">$9.99 once</strong></div>
+        <div class="row"><span>Menu-Bar Clutter Removed</span><strong id="appsCount">5 apps → 1 notch</strong></div>
+      </div>
+
+      <div class="badge-save" id="saveMsg">
+        <strong>96.7% cheaper</strong> over 3 years — one 3.6 MB native Apple Silicon app, no account, no subscription, and Marlin AI included.
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;">
+    <h2 style="display:flex;justify-content:space-between;align-items:center;">
+      <span>Bonus Gift: 22-Image Alt-Text SEO Audit &amp; Shortcut Cheat-Sheet</span>
+      <button class="btn" onclick="copyBonus()">Copy Audit Checklist</button>
+    </h2>
+    <pre id="bonusText"></pre>
+  </div>
+</div>
+
+<script>
+const tools = [
+  { name: 'Notch Media & Calendar Overlay', sub: 'e.g. Alcove / DynamicLake style utility', yr: 16, on: true },
+  { name: 'Clipboard History Manager', sub: 'e.g. Paste ($29.99/yr subscription)', yr: 30, on: true },
+  { name: 'Drag-and-Drop File Shelf', sub: 'e.g. Yoink / Dropover utility', yr: 10, on: true },
+  { name: 'Mac Teleprompter App', sub: 'Notch-aligned reading script for calls', yr: 18, on: true },
+  { name: 'Meeting / Screen AI Assistant', sub: 'Prep talking points & interview cues', yr: 96, on: true },
+  { name: 'Keep-Awake & Quick Timer Utility', sub: 'Menu-bar timer + Amphetamine/awake toggle', yr: 6, on: false }
+];
+let macs = 1;
+
+const bonus = `Tinfish.app Live SEO Quick-Win Found (2027-01-02):
+- 22 / 22 homepage <img> elements currently have missing alt attributes.
+- Adding descriptive macOS-utility alt text (e.g. "Tinfish MacBook notch media player preview", "Marlin AI meeting prep panel inside Mac notch", "Tinfish drag-and-drop file shelf") boosts Google Images + accessibility ranking for "best Mac notch app" queries.
+
+Tinfish Keyboard Shortcut Cheat-Sheet (⌃⌥ + Key):
+- ⌃⌥A: Marlin AI    | ⌃⌥S: File Shelf   | ⌃⌥V: Clipboard
+- ⌃⌥T: Timer        | ⌃⌥J: Join Call    | ⌃⌥L: Prompter
+- ⌃⌥K: Keep Awake   | ⌃⌥P: Play Music   | ⌃⌥U: Mute Mic`;
+document.getElementById('bonusText').textContent = bonus;
+
+function renderTools() {
+  const el = document.getElementById('toolList');
+  el.innerHTML = tools.map((t, i) => `
+    <label class="item">
+      <div class="item-left">
+        <input type="checkbox" ${t.on ? 'checked' : ''} onchange="toggleTool(${i})" aria-label="Include ${t.name}" />
+        <div><div class="item-name">${t.name}</div><div class="item-sub">${t.sub}</div></div>
+      </div>
+      <div class="price">~$${t.yr}/yr</div>
+    </label>
+  `).join('');
+}
+function toggleTool(i) { tools[i].on = !tools[i].on; calc(); }
+function setMacs(n, btn) {
+  macs = n;
+  document.querySelectorAll('.mac-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  calc();
+}
+function calc() {
+  const picked = tools.filter(t => t.on);
+  const mult = macs === 1 ? 1 : macs === 2 ? 1.4 : 1.8;
+  const yr1 = picked.reduce((a, b) => a + b.yr, 0) * mult;
+  const yr3 = yr1 * 3;
+  const save3y = Math.max(0, yr3 - 9.99);
+  const pct = yr3 > 0 ? ((save3y / yr3) * 100).toFixed(1) : '0.0';
+  document.getElementById('yr1').textContent = '$' + yr1.toFixed(2);
+  document.getElementById('yr3').textContent = '$' + yr3.toFixed(2);
+  document.getElementById('save3y').textContent = '$' + save3y.toFixed(2);
+  document.getElementById('appsCount').textContent = `${picked.length} apps → 1 notch`;
+  document.getElementById('saveMsg').innerHTML =
+    `<strong>${pct}% cheaper</strong> over 3 years across <strong>${macs} Mac${macs>1?'s':''}</strong> — one 3.6 MB native app, no account, no subscription.`;
+}
+function copyBonus() {
+  navigator.clipboard.writeText(bonus);
+  alert('Copied 22-image alt audit + shortcut cheat-sheet!');
+}
+renderTools();
+calc();
+</script>
+</body>
+</html>

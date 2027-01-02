@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recuity — Collection Unit &amp; Build-vs-Buy ROI Estimator</title>
+<meta name="description" content="Interactive GBP pricing & collection-unit calculator matched to recuity.ai Starter (£49), Pro (£149), and Scale (£399) plans." />
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --card2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --green: #059669;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    padding: 28px 16px 64px; line-height: 1.5;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  .pill {
+    display: inline-block; background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #bfdbfe; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  h1 { font-size: clamp(26px, 4vw, 38px); margin: 12px 0 8px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+  h2 { font-size: 16px; margin: 0 0 16px; }
+  .field { margin-bottom: 18px; }
+  .fh { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
+  .val { font-weight: 700; color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+  .sbtn {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    padding: 8px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .sbtn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .plan-box {
+    background: var(--accent-soft); border: 2px solid var(--accent);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  }
+  .plan-name { font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+  .plan-price { font-size: 34px; font-weight: 800; margin: 4px 0; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { background: var(--card2); border-radius: 11px; padding: 12px; }
+  .kl { font-size: 12px; color: var(--muted); }
+  .kv { font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .kv.g { color: var(--green); }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  tr.win { background: #ecfdf5; font-weight: 700; }
+  pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 11px; padding: 13px;
+    font-size: 12px; white-space: pre-wrap; margin: 10px 0 0; overflow-x: auto;
+  }
+  .btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="pill">Live Prototype for recuity.ai/pricing · Exact GBP Unit &amp; Overage Math</span>
+  <h1>Recuity Collection-Unit &amp; Build-vs-Buy ROI Estimator</h1>
+  <p class="sub">One unit = one job collected or refreshed. Slide your company count, open roles, and refresh schedule to calculate exact monthly units, optimal tier (<strong>Starter £49 / Pro £149 / Scale £399</strong>), and savings vs maintaining in-house career-page scrapers.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Your Target Job Index</h2>
+      <div class="field">
+        <div class="fh"><label for="companies">Companies Tracked</label><span class="val" id="compVal">250 companies</span></div>
+        <input id="companies" type="range" min="10" max="2000" step="10" value="250" aria-label="Number of companies tracked" />
+      </div>
+      <div class="field">
+        <div class="fh"><label for="jobsPer">Avg Open Roles per Company</label><span class="val" id="jobsVal">20 roles</span></div>
+        <input id="jobsPer" type="range" min="2" max="150" step="1" value="20" aria-label="Average open roles per company" />
+      </div>
+      <div class="field">
+        <div class="fh"><span>Index Refresh Cadence</span><span class="val" id="cadenceVal">2× / week (8.6/mo)</span></div>
+        <div class="seg">
+          <button class="sbtn" onclick="setCadence(4.3, 'Weekly (4.3/mo)', this)">Weekly</button>
+          <button class="sbtn active" onclick="setCadence(8.6, '2× / week (8.6/mo)', this)">2× / Week</button>
+          <button class="sbtn" onclick="setCadence(30, 'Daily (30/mo)', this)">Daily</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="fh"><label for="engHours">In-House Scraper Maintenance (hrs/mo)</label><span class="val" id="engVal">18 hrs/mo</span></div>
+        <input id="engHours" type="range" min="4" max="60" step="2" value="18" aria-label="Engineering maintenance hours per month" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Recommended Plan &amp; Monthly Cost</h2>
+      <div class="plan-box">
+        <div class="plan-name" id="bestName">BEST FIT: PRO PLAN</div>
+        <div class="plan-price" id="bestPrice">£149 <span style="font-size:15px;font-weight:500;color:var(--muted)">/ month</span></div>
+        <div style="font-size:13px;color:var(--muted);" id="bestSub">Covers 43,000 units/mo inside 60,000 allowance · £0 overage · Unlimited JSONL exports</div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="kl">Monthly Units Needed</div><div class="kv" id="unitsOut">43,000</div></div>
+        <div class="kpi"><div class="kl">Saved vs In-House (£75/hr)</div><div class="kv g" id="roiOut">£1,201 / mo</div></div>
+      </div>
+
+      <table>
+        <thead><tr><th>Tier</th><th>Max Cos.</th><th>Included</th><th>Est. Total</th></tr></thead>
+        <tbody id="tierTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;">
+    <h2 style="display:flex;justify-content:space-between;align-items:center;">
+      <span>Bonus Launch-Day Gift: Missing og:image Meta Tag + 2-Image Alt Patch</span>
+      <button class="btn" onclick="copyGift()">Copy Launch Patch</button>
+    </h2>
+    <pre id="giftBox"></pre>
+  </div>
+</div>
+
+<script>
+let refreshesPerMo = 8.6;
+const tiers = [
+  { name: 'Starter', base: 49, units: 15000, maxCo: 100, overPer1k: 3.60 },
+  { name: 'Pro', base: 149, units: 60000, maxCo: 500, overPer1k: 2.75 },
+  { name: 'Scale', base: 399, units: 250000, maxCo: 2000, overPer1k: 1.80 }
+];
+const gift = `<!-- Launch-Day Quick Fixes Caught on recuity.ai (2027-01-02) -->
+1. Add missing og:image & twitter:card tags in <head> so HN / Slack / LinkedIn shares show a rich card:
+   <meta property="og:image" content="https://recuity.ai/og-card.png" />
+   <meta property="og:image:width" content="1200" />
+   <meta property="og:image:height" content="630" />
+   <meta name="twitter:card" content="summary_large_image" />
+2. Fill empty alt="" on 2 / 13 homepage <img> tags for WCAG & SEO completeness.
+3. Embed this zero-dependency estimator above "How your allowance works" on /pricing.`;
+document.getElementById('giftBox').textContent = gift;
+
+function setCadence(val, label, btn) {
+  refreshesPerMo = val;
+  document.getElementById('cadenceVal').textContent = label;
+  document.querySelectorAll('.sbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  update();
+}
+function update() {
+  const co = +document.getElementById('companies').value;
+  const roles = +document.getElementById('jobsPer').value;
+  const hrs = +document.getElementById('engHours').value;
+  document.getElementById('compVal').textContent = co.toLocaleString() + ' companies';
+  document.getElementById('jobsVal').textContent = roles + ' roles';
+  document.getElementById('engVal').textContent = hrs + ' hrs/mo';
+
+  const units = Math.round(co * roles * refreshesPerMo);
+  const inHouseCost = hrs * 75 + 120; // £75/hr eng + £120 proxy/infra
+
+  const evaluated = tiers.map(t => {
+    const eligible = co <= t.maxCo;
+    const overUnits = Math.max(0, units - t.units);
+    const overCost = (overUnits / 1000) * t.overPer1k;
+    const total = t.base + overCost;
+    return { ...t, eligible, overCost, total };
+  });
+
+  const valid = evaluated.filter(e => e.eligible);
+  valid.sort((a, b) => a.total - b.total);
+  const best = valid[0] || evaluated[evaluated.length - 1];
+
+  document.getElementById('unitsOut').textContent = units.toLocaleString();
+  document.getElementById('bestName').textContent = `BEST FIT: ${best.name.toUpperCase()} PLAN`;
+  document.getElementById('bestPrice').innerHTML = `£${best.total.toFixed(0)} <span style="font-size:15px;font-weight:500;color:var(--muted)">/ month</span>`;
+  document.getElementById('bestSub').textContent =
+    best.overCost > 0
+      ? `Base £${best.base} + £${best.overCost.toFixed(2)} overage (${(units - best.units).toLocaleString()} extra units) · Unlimited exports`
+      : `Fits cleanly inside ${best.units.toLocaleString()} included units/mo · £0 overage · Unlimited exports`;
+
+  const savings = inHouseCost - best.total;
+  document.getElementById('roiOut').textContent = (savings >= 0 ? '£' + Math.round(savings).toLocaleString() : '-£' + Math.round(Math.abs(savings)).toLocaleString()) + ' / mo';
+
+  document.getElementById('tierTable').innerHTML = evaluated.map(e => `
+    <tr class="${e.name === best.name ? 'win' : ''}">
+      <td>${e.name}${e.name === best.name ? ' ✓' : ''}</td>
+      <td>${e.maxCo.toLocaleString()}</td>
+      <td>${(e.units/1000)}k</td>
+      <td>${e.eligible ? '£' + e.total.toFixed(0) + '/mo' : '<span style="color:#94a3b8">Over co. cap</span>'}</td>
+    </tr>
+  `).join('');
+}
+function copyGift() {
+  navigator.clipboard.writeText(gift);
+  alert('Copied launch-day og:image + alt-text patch!');
+}
+['companies','jobsPer','engHours'].forEach(id => document.getElementById(id).addEventListener('input', update));
+update();
+</script>
+</body>
+</html>

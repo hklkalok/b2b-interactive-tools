@@ -1,274 +1,236 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Writer Mode — Essay Word-Goal &amp; $99 Lifetime ROI Calculator</title>
-  <style>
-    :root {
-      --bg: #f8f7f4;
-      --panel: #ffffff;
-      --border: #e5e2da;
-      --text: #1c1917;
-      --muted: #57534e;
-      --accent: #0f766e;
-      --accent-soft: #f0fdfa;
-      --good: #15803d;
-      --radius: 16px;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Georgia, serif;
-      background: linear-gradient(180deg, #f3f1eb 0%, var(--bg) 38%);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
-    .top {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
-    .mark {
-      width: 34px; height: 34px; border-radius: 10px; background: var(--accent);
-      color: #fff; display: grid; place-items: center; font-weight: 800; font-family: Georgia, serif;
-    }
-    .pill {
-      font-size: 0.78rem; padding: 5px 12px; border-radius: 999px;
-      background: var(--accent-soft); border: 1px solid #99f6e4; color: var(--accent); font-weight: 600;
-    }
-    h1 { font-size: clamp(1.65rem, 3.2vw, 2.3rem); margin: 0 0 8px; letter-spacing: -0.02em; }
-    .lead { color: var(--muted); max-width: 740px; margin: 0 0 24px; font-size: 0.98rem; }
-    .grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 20px; }
-    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 22px; box-shadow: 0 2px 10px rgba(28,25,23,0.04); margin-bottom: 18px;
-    }
-    .card h2 { margin: 0 0 14px; font-size: 1.08rem; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    select, input[type="range"] { width: 100%; margin-bottom: 14px; }
-    select {
-      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: #faf9f6; color: var(--text); font-size: 0.92rem;
-    }
-    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
-    .sh { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px; }
-    .sh strong { color: var(--accent); }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 10px;
-      border: 1px solid var(--border); background: #faf9f6; font-size: 0.83rem; cursor: pointer;
-    }
-    .chip input { margin: 0; accent-color: var(--accent); }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .m { background: #faf9f6; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .m .k { font-size: 0.74rem; color: var(--muted); }
-    .m .v { font-size: 1.25rem; font-weight: 800; color: var(--text); margin-top: 2px; }
-    .m .v.good { color: var(--good); }
-    .callout {
-      padding: 13px 15px; border-radius: 12px; background: var(--accent-soft);
-      border-left: 4px solid var(--accent); font-size: 0.88rem; margin-bottom: 16px;
-    }
-    pre {
-      background: #1c1917; color: #f5f5f4; padding: 14px; border-radius: 12px;
-      font-size: 0.8rem; overflow-x: auto; line-height: 1.5; margin: 0 0 12px;
-    }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
-      padding: 10px 16px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
-    }
-    .btn.secondary { background: #e7e5e4; color: #1c1917; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
-    .status { font-size: 0.82rem; color: var(--good); font-weight: 600; margin-left: 6px; }
-  </style>
-<!-- SEO_INJECT_START -->
-  <meta name="description" content="Plan distraction-free daily word sprints with built-in buffer days and calculate break-even savings vs recurring AI & grammar subscriptions." />
-  <link rel="canonical" href="https://hklkalok.github.io/b2b-interactive-tools/writermode/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Calm Essay Word-Goal & $99 Lifetime Writing App ROI Calculator" />
-  <meta property="og:description" content="Plan distraction-free daily word sprints with built-in buffer days and calculate break-even savings vs recurring AI & grammar subscriptions." />
-  <meta property="og:url" content="https://hklkalok.github.io/b2b-interactive-tools/writermode/" />
-  <meta property="og:image" content="https://hklkalok.github.io/b2b-interactive-tools/og-cover.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Calm Essay Word-Goal & $99 Lifetime Writing App ROI Calculator" />
-  <meta name="twitter:description" content="Plan distraction-free daily word sprints with built-in buffer days and calculate break-even savings vs recurring AI & grammar subscriptions." />
-  <meta name="twitter:image" content="https://hklkalok.github.io/b2b-interactive-tools/og-cover.jpg" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Calm Essay Word-Goal & $99 Lifetime Writing App ROI Calculator", "description": "Plan distraction-free daily word sprints with built-in buffer days and calculate break-even savings vs recurring AI & grammar subscriptions.", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "url": "https://hklkalok.github.io/b2b-interactive-tools/writermode/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
-  <!-- SEO_INJECT_END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Writer Mode — Calm Word-Goal Planner &amp; $99 Lifetime ROI Calculator</title>
+<meta name="description" content="Accessible essay & dissertation pacing planner and $99 Lifetime vs subscription savings calculator crafted for writermode.io." />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Writer Mode",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Web",
+  "url": "https://writermode.io/",
+  "description": "A calm, accessible writing workspace with context-aware AI, research library, citations, and ADHD/dyslexia-friendly focus tools.",
+  "offers": {
+    "@type": "Offer",
+    "price": "99.00",
+    "priceCurrency": "USD",
+    "description": "Lifetime offer — one-time payment"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #f8f6f1;
+    --surface: #ffffff;
+    --surface2: #f1ede4;
+    --border: #e2dacb;
+    --text: #22201c;
+    --muted: #665f54;
+    --accent: #2f6f5e;
+    --accent-soft: #e6f2ee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Georgia", "Iowan Old Style", "Times New Roman", serif;
+    line-height: 1.65; padding: 28px 16px 64px;
+  }
+  .sans { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .eyebrow {
+    display: inline-block; background: var(--accent-soft); color: var(--accent);
+    padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  h1 { font-size: clamp(28px, 4vw, 40px); margin: 12px 0 8px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); max-width: 680px; margin: 0 0 24px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px; box-shadow: 0 6px 24px rgba(34,32,28,0.04);
+  }
+  h2 { font-size: 18px; margin: 0 0 16px; }
+  .field { margin-bottom: 18px; }
+  .field-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .val { font-weight: 700; color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .pbtn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+  }
+  .pbtn.active, .pbtn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .metric { background: var(--surface2); border-radius: 12px; padding: 14px; }
+  .m-label { font-size: 12px; color: var(--muted); }
+  .m-val { font-size: 24px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .callout {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    padding: 13px 15px; border-radius: 10px; font-size: 14px; color: #1c4439;
+  }
+  pre {
+    background: #1f1e1b; color: #eae4d8; padding: 14px; border-radius: 12px;
+    font-size: 12px; overflow-x: auto; white-space: pre-wrap; margin: 12px 0 0;
+  }
+  .btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 9px;
+    padding: 9px 15px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .footer { margin-top: 24px; font-size: 13px; color: var(--muted); }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div class="brand"><div class="mark">W</div><span>Writer Mode · Calm Study &amp; Lifetime ROI Planner</span></div>
-      <span class="pill">WCAG Accessible · $99 Lifetime vs Subscriptions</span>
-    </div>
-    <h1>Plan your paper calmly—and see how fast $99 Lifetime pays for itself.</h1>
-    <p class="lead">Built for students, researchers, and ADHD/dyslexia-friendly writing workflows. Model realistic daily word sprints and compare a one-time $99 lifetime workspace against recurring writing &amp; AI subscriptions.</p>
+<div class="wrap">
+  <span class="eyebrow sans">WCAG-Accessible Prototype for writermode.io · $99 Lifetime vs Subscriptions</span>
+  <h1>Calm Writing Pace &amp; $99 Lifetime ROI Planner</h1>
+  <p class="sub sans">Designed for Writer Mode's <strong>/students</strong>, <strong>/researchers</strong>, and <strong>ADHD/dyslexia</strong> pages. Every slider carries proper ARIA labels, plus a ready-to-paste JSON-LD &amp; accessibility patch below.</p>
 
-    <div class="grid">
-      <div class="card">
-        <h2>1. Writing Project &amp; Focus Profile</h2>
-        <label for="projectType">Project Preset</label>
-        <select id="projectType" aria-label="Writing project preset">
-          <option value="essay" selected>University Essay / Term Paper (3,500 words)</option>
-          <option value="thesis">Master's Thesis / Capstone (18,000 words)</option>
-          <option value="dissertation">PhD Dissertation Chapter Set (60,000 words)</option>
-          <option value="book">Non-Fiction Book Draft (45,000 words)</option>
-        </select>
-
-        <div class="sh"><label for="words">Target Word Count</label><strong id="wordsVal">3,500 words</strong></div>
-        <input id="words" type="range" min="1000" max="80000" step="500" value="3500" aria-label="Target word count" />
-
-        <div class="sh"><label for="days">Days Until Deadline</label><strong id="daysVal">21 days</strong></div>
-        <input id="days" type="range" min="5" max="180" step="1" value="21" aria-label="Days until deadline" />
-
-        <div class="sh"><label for="wpm">Calm Drafting Pace (words / 25-min focus block)</label><strong id="wpmVal">320 words</strong></div>
-        <input id="wpm" type="range" min="150" max="700" step="10" value="320" aria-label="Words per focus block" />
-
-        <label>Current Monthly Subscriptions Replaced</label>
-        <div class="chips">
-          <label class="chip"><input type="checkbox" class="subTool" value="20" checked /> AI Chat Plus ($20/mo)</label>
-          <label class="chip"><input type="checkbox" class="subTool" value="12" checked /> Grammar Pro ($12/mo)</label>
-          <label class="chip"><input type="checkbox" class="subTool" value="10" /> Notion AI ($10/mo)</label>
-          <label class="chip"><input type="checkbox" class="subTool" value="15" /> Citation / PDF AI ($15/mo)</label>
-        </div>
-
-        <div class="sh"><label for="years">Study / Writing Horizon</label><strong id="yearsVal">3 years</strong></div>
-        <input id="years" type="range" min="1" max="5" step="1" value="3" aria-label="Study horizon in years" />
+  <div class="grid">
+    <div class="card sans">
+      <h2>1. Your Writing Project &amp; Current Tools</h2>
+      <div class="presets">
+        <button class="pbtn active" onclick="preset(3000, 30, 14, 22, this)">Term Essay (3k words)</button>
+        <button class="pbtn" onclick="preset(15000, 45, 60, 32, this)">Master's Thesis (15k)</button>
+        <button class="pbtn" onclick="preset(60000, 60, 120, 40, this)">Book / PhD (60k)</button>
       </div>
 
-      <div>
-        <div class="card">
-          <h2>2. Calm Pace &amp; $99 Lifetime Payback</h2>
-          <div class="metrics">
-            <div class="m"><div class="k">Daily Word Goal</div><div class="v" id="dailyWords">167</div></div>
-            <div class="m"><div class="k">Focus Blocks / Day</div><div class="v" id="blocksDay">1 × 25m</div></div>
-            <div class="m"><div class="k">$99 Break-Even</div><div class="v good" id="breakeven">3.1 mos</div></div>
-          </div>
-          <div class="metrics">
-            <div class="m"><div class="k">Current Stack / Yr</div><div class="v" id="stackYr">$384</div></div>
-            <div class="m"><div class="k">Horizon Savings</div><div class="v good" id="totalSave">$1,053</div></div>
-            <div class="m"><div class="k">Buffer Days (20%)</div><div class="v" id="bufferDays">4 days</div></div>
-          </div>
-          <div class="callout" id="advice"></div>
+      <div class="field">
+        <div class="field-head"><label for="words">Target Draft Length</label><span class="val" id="wordsVal">3,000 words</span></div>
+        <input id="words" type="range" min="1000" max="100000" step="500" value="3000" aria-label="Target draft length in words" />
+      </div>
 
-          <h2 style="margin-top:8px;">3. Exportable Study Milestone Plan</h2>
-          <pre id="planOut"></pre>
-          <div class="btn-row">
-            <button class="btn" id="copyPlan" type="button">Copy Markdown Plan</button>
-            <button class="btn secondary" id="copySchema" type="button">Copy Bonus JSON-LD + aria-label Patch</button>
-            <span class="status" id="copyStatus" aria-live="polite"></span>
-          </div>
+      <div class="field">
+        <div class="field-head"><label for="days">Days Until Deadline</label><span class="val" id="daysVal">14 days</span></div>
+        <input id="days" type="range" min="3" max="365" step="1" value="14" aria-label="Days until writing deadline" />
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="mins">Calm Daily Focus Session</label><span class="val" id="minsVal">30 min/day</span></div>
+        <input id="mins" type="range" min="15" max="180" step="5" value="30" aria-label="Daily focus session in minutes" />
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="subSpend">Current Monthly Writing/AI Subscriptions</label><span class="val" id="subVal">$22 / mo</span></div>
+        <input id="subSpend" type="range" min="8" max="80" step="2" value="22" aria-label="Current monthly writing and AI subscriptions in dollars" />
+      </div>
+    </div>
+
+    <div class="card sans">
+      <h2>2. Gentle Daily Pace &amp; Lifetime Payback</h2>
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="m-label">Calm Daily Target</div>
+          <div class="m-val" id="dailyWords">215 words</div>
         </div>
+        <div class="metric">
+          <div class="m-label">Recommended Sessions</div>
+          <div class="m-val" id="pomodoros">1 × 30m</div>
+        </div>
+        <div class="metric">
+          <div class="m-label">$99 Lifetime Break-Even</div>
+          <div class="m-val" id="breakEven">4.5 mos</div>
+        </div>
+        <div class="metric">
+          <div class="m-label">3-Year Subscription Savings</div>
+          <div class="m-val" id="threeYrSave">$693</div>
+        </div>
+      </div>
+
+      <div class="callout" id="paceNote">
+        Writing <strong>215 words/day</strong> in a quiet 30-minute session finishes your 3,000-word draft on schedule without burnout — and Writer Mode's <strong>$99 one-time</strong> plan pays for itself in <strong>4.5 months</strong>.
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" onclick="copyPlan()">Copy Markdown Milestone Plan</button>
+        <button class="btn" style="background:#3e3a33" onclick="copyPatch()">Copy WCAG + JSON-LD Patch</button>
       </div>
     </div>
   </div>
 
-  <script>
-    const presets = {
-      essay: { words: 3500, days: 21 },
-      thesis: { words: 18000, days: 75 },
-      dissertation: { words: 60000, days: 160 },
-      book: { words: 45000, days: 120 }
-    };
-    const $ = (id) => document.getElementById(id);
-
-    $("projectType").addEventListener("change", (e) => {
-      const p = presets[e.target.value];
-      if (!p) return;
-      $("words").value = p.words;
-      $("days").value = p.days;
-      recalc();
-    });
-
-    function recalc() {
-      const words = Number($("words").value);
-      const days = Number($("days").value);
-      const wpb = Number($("wpm").value);
-      const years = Number($("years").value);
-      let monthlySub = 0;
-      document.querySelectorAll(".subTool:checked").forEach((el) => { monthlySub += Number(el.value); });
-
-      const bufferDays = Math.max(1, Math.round(days * 0.2));
-      const writingDays = Math.max(1, days - bufferDays);
-      const dailyWords = Math.ceil(words / writingDays);
-      const blocks = Math.max(1, Math.ceil(dailyWords / wpb));
-      const yearlySub = monthlySub * 12;
-      const horizonSub = yearlySub * years;
-      const savings = Math.max(0, horizonSub - 99);
-      const breakeven = monthlySub > 0 ? (99 / monthlySub).toFixed(1) + " mos" : "N/A";
-
-      $("wordsVal").textContent = words.toLocaleString() + " words";
-      $("daysVal").textContent = days + " days";
-      $("wpmVal").textContent = wpb + " words";
-      $("yearsVal").textContent = years + (years === 1 ? " year" : " years");
-
-      $("dailyWords").textContent = dailyWords.toLocaleString();
-      $("blocksDay").textContent = blocks + " × 25m";
-      $("breakeven").textContent = breakeven;
-      $("stackYr").textContent = "$" + yearlySub.toLocaleString();
-      $("totalSave").textContent = "$" + savings.toLocaleString();
-      $("bufferDays").textContent = bufferDays + " days";
-
-      $("advice").innerHTML =
-        "<strong>Calm Pace Check:</strong> Drafting <strong>" + dailyWords.toLocaleString() +
-        " words/day</strong> (" + blocks + " focused 25-min blocks) finishes with <strong>" +
-        bufferDays + " revision days</strong> to spare. Switching from $" + monthlySub +
-        "/mo in subscriptions to Writer Mode's $99 lifetime plan saves <strong>$" +
-        savings.toLocaleString() + "</strong> over " + years + " year(s).";
-
-      const m1 = Math.round(words * 0.25).toLocaleString();
-      const m2 = Math.round(words * 0.6).toLocaleString();
-      const m3 = words.toLocaleString();
-      $("planOut").textContent =
-        "# Calm Writing Milestone Plan\n" +
-        "- Target: " + m3 + " words in " + days + " days (" + writingDays + " draft + " + bufferDays + " edit days)\n" +
-        "- Daily Sprint: " + dailyWords.toLocaleString() + " words (" + blocks + " × 25-min focus sessions)\n" +
-        "- Checkpoint 1 (25% Outline & Core Claims): " + m1 + " words\n" +
-        "- Checkpoint 2 (60% Rough Draft): " + m2 + " words\n" +
-        "- Checkpoint 3 (100% Draft + Citation Audit): " + m3 + " words\n" +
-        "- Tool ROI: $99 Lifetime breaks even in " + breakeven + " (saves $" + savings.toLocaleString() + " over " + years + "y)";
-    }
-
-    const bonusPatch =
-      '<!-- 1) WCAG aria-label fix for homepage font-size slider -->\n' +
-      '<input id="_R_15ausnnb_-size" type="range" aria-label="Preview font size" ... />\n\n' +
-      '<!-- 2) SoftwareApplication + $99 Lifetime Offer JSON-LD -->\n' +
-      '<script type="application/ld+json">\n' +
-      '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Writer Mode","applicationCategory":"ProductivityApplication","operatingSystem":"Web, macOS, Windows","offers":{"@type":"Offer","price":"99","priceCurrency":"USD","description":"Lifetime access"}}\n' +
-      '<\/script>';
-
-    ["words", "days", "wpm", "years"].forEach((id) => $(id).addEventListener("input", recalc));
-    document.querySelectorAll(".subTool").forEach((el) => el.addEventListener("change", recalc));
-
-    $("copyPlan").addEventListener("click", () => {
-      navigator.clipboard.writeText($("planOut").textContent);
-      $("copyStatus").textContent = "Milestone plan copied!";
-      setTimeout(() => { $("copyStatus").textContent = ""; }, 2400);
-    });
-    $("copySchema").addEventListener("click", () => {
-      navigator.clipboard.writeText(bonusPatch);
-      $("copyStatus").textContent = "JSON-LD + aria-label patch copied!";
-      setTimeout(() => { $("copyStatus").textContent = ""; }, 2400);
-    });
-    recalc();
-  </script>
-<!-- CTA_BAR_START -->
-<div style="max-width:1040px;margin:0 auto 44px;padding:0 20px;">
-  <div style="background:#0f172a;border:1px solid #26344f;border-radius:14px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif;color:#f8fafc;">
-    <div style="font-size:0.88rem;line-height:1.45;">
-      <strong style="color:#f8fafc;">Built with zero dependencies (&lt;35 KB)</strong><br/>
-      <span style="color:#94a3b8;">Want a custom white-label calculator embedded in your Webflow / Next.js site in 72h?</span>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <a href="https://contra.com/s/ZOrPYUqm-interactive-b2-b-roi-calculator-and-lead-magnet-web-tool" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#38bdf8,#818cf8);color:#06101e;text-decoration:none;font-weight:800;font-size:0.83rem;padding:9px 14px;border-radius:9px;">Custom Build ($195) →</a>
-      <a href="https://hklkalok.github.io/b2b-interactive-tools/" style="background:rgba(255,255,255,0.08);border:1px solid #334155;color:#e2e8f0;text-decoration:none;font-weight:600;font-size:0.83rem;padding:9px 14px;border-radius:9px;">All 14 Free Tools</a>
-    </div>
+  <div class="card sans" style="margin-top:20px;">
+    <h2>Bonus Gift: Verified Accessibility &amp; Schema Fixes for writermode.io</h2>
+    <pre id="patchBox"></pre>
   </div>
+
+  <p class="footer sans">Crafted with zero external dependencies for <strong>writermode.io</strong> by Ka Lok (BizReveal Studio).</p>
 </div>
-<!-- CTA_BAR_END -->
+
+<script>
+const patchText = `<!-- 1. Add missing aria-label to homepage font-size range slider -->
+<input id="_R_15ausnnb_-size" type="range" aria-label="Preview font size" ... />
+
+<!-- 2. Confirm decorative vs informative alt on hero image -->
+<img src="/marketing/quiet-lake/c1b295c13b/quiet-lake-daylight-desktop-1280.webp"
+     alt="Calm daylight lake landscape behind Writer Mode workspace" />
+
+<!-- 3. Drop SoftwareApplication + $99 Lifetime Offer JSON-LD into <head> -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Writer Mode",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Web",
+  "url": "https://writermode.io/",
+  "offers": { "@type": "Offer", "price": "99.00", "priceCurrency": "USD" }
+}
+<\/script>`;
+document.getElementById('patchBox').textContent = patchText;
+
+function update() {
+  const words = +document.getElementById('words').value;
+  const days = +document.getElementById('days').value;
+  const mins = +document.getElementById('mins').value;
+  const sub = +document.getElementById('subSpend').value;
+
+  document.getElementById('wordsVal').textContent = words.toLocaleString() + ' words';
+  document.getElementById('daysVal').textContent = days + ' days';
+  document.getElementById('minsVal').textContent = mins + ' min/day';
+  document.getElementById('subVal').textContent = '$' + sub + ' / mo';
+
+  const daily = Math.ceil(words / days);
+  const wpmNeeded = Math.round(daily / mins);
+  const breakEven = 99 / sub;
+  const save3y = Math.max(0, sub * 36 - 99);
+
+  document.getElementById('dailyWords').textContent = daily.toLocaleString() + ' words';
+  document.getElementById('pomodoros').textContent = wpmNeeded + ' wpm pace';
+  document.getElementById('breakEven').textContent = breakEven.toFixed(1) + ' mos';
+  document.getElementById('threeYrSave').textContent = '$' + save3y.toLocaleString();
+
+  document.getElementById('paceNote').innerHTML =
+    `Targeting <strong>${daily.toLocaleString()} words/day</strong> (${wpmNeeded} words/min during a calm ${mins}-minute session) hits ${words.toLocaleString()} words in ${days} days. ` +
+    `Switching to Writer Mode's <strong>$99 lifetime</strong> breaks even in <strong>${breakEven.toFixed(1)} months</strong> and saves <strong>$${save3y.toLocaleString()}</strong> over 3 years.`;
+}
+
+function preset(w, m, d, s, btn) {
+  document.querySelectorAll('.pbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('words').value = w;
+  document.getElementById('mins').value = m;
+  document.getElementById('days').value = d;
+  document.getElementById('subSpend').value = s;
+  update();
+}
+function copyPlan() {
+  const words = +document.getElementById('words').value;
+  const days = +document.getElementById('days').value;
+  const daily = Math.ceil(words / days);
+  const md = `# Calm Writing Plan (Writer Mode)\n- Goal: ${words.toLocaleString()} words in ${days} days\n- Daily Target: ${daily.toLocaleString()} words/day\n- Milestone 25%: Day ${Math.ceil(days*0.25)} (${Math.round(words*0.25).toLocaleString()} words)\n- Milestone 50%: Day ${Math.ceil(days*0.5)} (${Math.round(words*0.5).toLocaleString()} words)\n- Milestone 100%: Day ${days} (${words.toLocaleString()} words)`;
+  navigator.clipboard.writeText(md);
+  alert('Copied Markdown milestone plan to clipboard!');
+}
+function copyPatch() {
+  navigator.clipboard.writeText(patchText);
+  alert('Copied WCAG aria-label + JSON-LD patch to clipboard!');
+}
+['words','days','mins','subSpend'].forEach(id => document.getElementById(id).addEventListener('input', update));
+update();
+</script>
 </body>
 </html>
